@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 7 · Monitoramento em Tempo Real e Control Plane · watsonx Orchestrate</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --carbon-blue-60: #0f62fe; --carbon-blue-70: #0043ce; --carbon-blue-10: #edf5ff;
+    --carbon-gray-100: #161616; --carbon-gray-90: #262626; --carbon-gray-80: #393939;
+    --carbon-gray-70: #525252; --carbon-gray-30: #c6c6c6; --carbon-gray-20: #e0e0e0;
+    --carbon-gray-10: #f4f4f4; --carbon-white: #ffffff; --carbon-teal-60: #007d79;
+    --carbon-green-60: #198038; --carbon-green-10: #defbe6; --carbon-yellow-30: #f1c21b;
+    --carbon-red-60: #da1e28; --sidebar-width: 256px; --header-height: 48px;
+    --font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+  html { font-size: 14px; }
+  body { font-family: var(--font); color: var(--text-primary); background: var(--carbon-gray-10); line-height: 1.5; }
+  .c-header { position: fixed; top: 0; left: 0; right: 0; height: var(--header-height); background: var(--carbon-gray-100); color: var(--carbon-white); display: flex; align-items: center; z-index: 9000; padding: 0 16px; gap: 16px; }
+  .c-header__logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--carbon-white); }
+  .c-header__logo svg { fill: var(--carbon-white); }
+  .c-header__name { font-size: 14px; white-space: nowrap; color: var(--carbon-gray-30); }
+  .c-header__divider { width: 1px; height: 24px; background: var(--carbon-gray-80); }
+  .c-header__title { font-size: 14px; color: var(--carbon-white); }
+  .c-sidenav { position: fixed; top: var(--header-height); left: 0; bottom: 0; width: var(--sidebar-width); background: var(--carbon-gray-90); overflow-y: auto; z-index: 8000; }
+  .c-sidenav__section-title { padding: 16px 16px 8px; font-size: 12px; font-weight: 600; letter-spacing: .32px; text-transform: uppercase; color: var(--carbon-gray-30); }
+  .c-sidenav__item { display: block; padding: 10px 16px; font-size: 14px; color: var(--carbon-gray-30); text-decoration: none; border-left: 3px solid transparent; transition: background .1s, color .1s; }
+  .c-sidenav__item:hover { background: var(--carbon-gray-80); color: var(--carbon-white); }
+  .c-sidenav__item.active { background: var(--carbon-blue-60); color: var(--carbon-white); border-left-color: var(--carbon-white); font-weight: 500; }
+  .c-sidenav__item .lab-num { display: inline-block; font-size: 11px; font-weight: 600; background: var(--carbon-gray-70); color: var(--carbon-white); border-radius: 2px; padding: 0 5px; margin-right: 6px; }
+  .c-sidenav__item.active .lab-num { background: rgba(255,255,255,0.2); }
+  /* ─── ACCORDION MATERIAIS ─── */
+  .c-sidenav__accordion-btn {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 16px 16px 8px; font-size: 12px; font-weight: 600;
+    letter-spacing: .32px; text-transform: uppercase; color: var(--carbon-gray-30);
+    background: none; border: none; cursor: pointer;
+  }
+  .c-sidenav__accordion-btn:hover { color: var(--carbon-white); }
+  .c-sidenav__accordion-btn .chevron {
+    width: 12px; height: 12px; transition: transform .2s;
+    fill: none; stroke: currentColor; stroke-width: 2;
+  }
+  .c-sidenav__accordion-btn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+  .c-sidenav__accordion-body { display: none; }
+  .c-sidenav__accordion-body.open { display: block; }
+  .c-content { margin-left: var(--sidebar-width); margin-top: var(--header-height); padding: 40px 48px 80px; max-width: 900px; }
+  .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); margin-bottom: 24px; }
+  .breadcrumb a { color: var(--carbon-blue-60); text-decoration: none; }
+  .page-header { margin-bottom: 32px; border-bottom: 1px solid var(--carbon-gray-20); padding-bottom: 24px; }
+  .page-header__eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .32px; text-transform: uppercase; color: var(--carbon-blue-60); margin-bottom: 8px; }
+  .page-header__h1 { font-size: 28px; font-weight: 300; line-height: 1.25; color: var(--text-primary); margin-bottom: 12px; }
+  .page-header__subtitle { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+  h2 { font-size: 20px; font-weight: 400; margin: 40px 0 16px; color: var(--text-primary); border-bottom: 1px solid var(--carbon-gray-20); padding-bottom: 8px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 28px 0 12px; color: var(--text-primary); }
+  h4 { font-size: 14px; font-weight: 600; margin: 20px 0 8px; color: var(--text-primary); }
+  p { margin-bottom: 14px; font-size: 14px; line-height: 1.6; }
+  ul, ol { padding-left: 24px; margin-bottom: 14px; }
+  li { margin-bottom: 6px; font-size: 14px; line-height: 1.6; }
+  strong { font-weight: 600; }
+  a { color: var(--carbon-blue-60); }
+  .callout { display: flex; gap: 12px; padding: 16px; margin: 20px 0; border-left: 4px solid; }
+  .callout--note { border-color: var(--carbon-blue-60); background: var(--carbon-blue-10); }
+  .callout--warning { border-color: var(--carbon-yellow-30); background: #fdf6da; }
+  .callout__title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .32px; margin-bottom: 6px; }
+  .callout--note .callout__title { color: var(--carbon-blue-60); }
+  .callout--warning .callout__title { color: #a4780a; }
+  .callout p:last-child { margin: 0; }
+  .step-list { list-style: none; padding: 0; counter-reset: step-counter; }
+  .step-list li { counter-increment: step-counter; display: flex; gap: 16px; margin-bottom: 24px; align-items: flex-start; }
+  .step-list li::before { content: counter(step-counter); display: flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; background: var(--carbon-blue-60); color: white; font-size: 13px; font-weight: 600; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+  .step-content { flex: 1; }
+  .code-block { background: var(--carbon-gray-90); color: #f4f4f4; font-family: var(--mono); font-size: 13px; padding: 16px 20px; margin: 12px 0; border-left: 4px solid var(--carbon-blue-60); overflow-x: auto; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  code { background: var(--carbon-gray-20); font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius: 2px; }
+  .lab-img { display: block; max-width: 100%; border: 1px solid var(--border); margin: 16px 0; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .section-divider { border: none; border-top: 1px solid var(--carbon-gray-20); margin: 40px 0; }
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .metric-card { background: var(--bg-surface); border: 1px solid var(--border); padding: 14px 16px; }
+  .metric-card__label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .32px; color: var(--text-secondary); margin-bottom: 4px; }
+  .metric-card__title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+  .metric-card__desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  th { background: var(--carbon-gray-80); color: var(--carbon-white); padding: 10px 14px; text-align: left; font-weight: 600; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--carbon-gray-20); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--carbon-gray-10); }
+  .lab-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--carbon-gray-20); gap: 16px; }
+  .lab-nav a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; font-size: 14px; font-weight: 500; text-decoration: none; border: 1px solid var(--carbon-blue-60); color: var(--carbon-blue-60); }
+  .lab-nav a.primary { background: var(--carbon-blue-60); color: white; }
+  .lab-nav a:hover { background: var(--carbon-blue-10); }
+  .lab-nav a.primary:hover { background: var(--carbon-blue-70); }
+  .c-footer { margin-left: var(--sidebar-width); padding: 24px 48px; border-top: 1px solid var(--carbon-gray-20); font-size: 12px; color: var(--text-secondary); background: var(--bg-surface); }
+  @media (max-width: 768px) { .c-sidenav { display: none; } .c-content, .c-footer { margin-left: 0; padding: 24px 20px 60px; } .metrics-grid { grid-template-columns: 1fr; } }
+
+  /* ═══════════════════════════════════════════════════════
+     IBM Carbon Design System — White / Gray-100 theme tokens
+     https://carbondesignsystem.com/guidelines/color/tokens
+     ═══════════════════════════════════════════════════════ */
+
+  /* ── Light (White theme) ── */
+  :root {
+    /* backgrounds */
+    --cds-background:          #ffffff;   /* $background */
+    --cds-background-hover:    #e8e8e8;   /* $background-hover */
+    --cds-layer-01:            #f4f4f4;   /* $layer-01 */
+    --cds-layer-02:            #ffffff;   /* $layer-02 */
+    --cds-layer-hover-01:      #e8e8e8;   /* $layer-hover-01 */
+    /* ui */
+    --cds-border-subtle:       #e0e0e0;   /* $border-subtle-00 */
+    --cds-border-strong:       #8d8d8d;   /* $border-strong-01 */
+    /* text */
+    --cds-text-primary:        #161616;   /* $text-primary */
+    --cds-text-secondary:      #525252;   /* $text-secondary */
+    --cds-text-placeholder:    #a8a8a8;   /* $text-placeholder */
+    --cds-text-on-color:       #ffffff;   /* $text-on-color */
+    --cds-text-helper:         #6f6f6f;   /* $text-helper */
+    /* interactive */
+    --cds-link-primary:        #0f62fe;   /* $link-primary */
+    --cds-interactive:         #0f62fe;   /* $interactive */
+    --cds-focus:               #0f62fe;   /* $focus */
+    /* code/shell */
+    --cds-code-bg:             #282828;   /* always dark for code blocks */
+    --cds-code-text:           #f4f4f4;
+    /* shell nav (Gray 10 shell) */
+    --cds-shell-bg:            #ffffff;   /* $shell-side-nav-bg-01 (White shell) */
+    --cds-shell-header-bg:     #161616;   /* $shell-header-bg-01 */
+    --cds-shell-link:          #161616;   /* nav item text */
+    --cds-shell-link-hover-bg: #edf5ff;   /* Blue-10 tint on hover */
+    --cds-shell-category:      #0f62fe;   /* Blue-60 — accent category titles */
+    --cds-shell-accent:        #0f62fe;   /* IBM Blue-60 */
+    --cds-shell-accent-tint:   #edf5ff;   /* Blue-10 */
+    --cds-shell-active-text:   #0f62fe;   /* Blue text on blue-10 active bg */
+    --cds-shell-hover-text:    #0f62fe;   /* Blue text on blue-10 hover bg */
+    /* notification / callout tints */
+    --cds-notification-info-bg:    #edf5ff;
+    --cds-notification-success-bg: #defbe6;
+    --cds-notification-warning-bg: #fdf6da;
+    --cds-notification-error-bg:   #fff1f1;
+  }
+
+  /* ── Dark (Gray 100 theme) ── */
+  html.dark {
+    /* backgrounds */
+    --cds-background:          #161616;   /* $background */
+    --cds-background-hover:    #353535;   /* $background-hover */
+    --cds-layer-01:            #262626;   /* $layer-01 */
+    --cds-layer-02:            #393939;   /* $layer-02 */
+    --cds-layer-hover-01:      #353535;   /* $layer-hover-01 */
+    /* ui */
+    --cds-border-subtle:       #393939;   /* $border-subtle-00 */
+    --cds-border-strong:       #6f6f6f;   /* $border-strong-01 */
+    /* text */
+    --cds-text-primary:        #f4f4f4;   /* $text-primary */
+    --cds-text-secondary:      #c6c6c6;   /* $text-secondary */
+    --cds-text-placeholder:    #6f6f6f;   /* $text-placeholder */
+    --cds-text-on-color:       #ffffff;   /* $text-on-color */
+    --cds-text-helper:         #8d8d8d;   /* $text-helper */
+    /* interactive */
+    --cds-link-primary:        #78a9ff;   /* $link-primary (dark) */
+    --cds-interactive:         #4589ff;   /* $interactive (dark) */
+    --cds-focus:               #ffffff;   /* $focus (dark) */
+    /* code/shell */
+    --cds-code-bg:             #161616;
+    --cds-code-text:           #f4f4f4;
+    /* shell nav (Gray 100 shell) */
+    --cds-shell-bg:            #161616;   /* $shell-side-nav-bg-01 (Gray 100 shell) */
+    --cds-shell-header-bg:     #161616;
+    --cds-shell-link:          #c6c6c6;
+    --cds-shell-link-hover-bg: #353535;
+    --cds-shell-category:      #8d8d8d;
+    --cds-shell-accent:        #4589ff;   /* Blue-50 — border accent in dark */
+    --cds-shell-accent-tint:   #0f62fe;   /* Blue-60 solid for active bg */
+    --cds-shell-active-text:   #ffffff;   /* White text on blue active bg */
+    --cds-shell-hover-text:    #f4f4f4;   /* Light text on dark hover bg */
+    /* notification / callout tints */
+    --cds-notification-info-bg:    #001141;
+    --cds-notification-success-bg: #071908;
+    --cds-notification-warning-bg: #302200;
+    --cds-notification-error-bg:   #2d0709;
+  }
+
+  /* ── Semantic aliases (shorthand used in rules below) ── */
+  :root,html.dark {
+    --bg-page:    var(--cds-layer-01);
+    --bg-surface: var(--cds-background);
+    --text-primary:   var(--cds-text-primary);
+    --text-secondary: var(--cds-text-secondary);
+    --border:     var(--cds-border-subtle);
+  }
+
+  /* ═══════════════ COMPONENT OVERRIDES ═══════════════ */
+
+  /* body */
+  body { background: var(--cds-layer-01) !important; color: var(--cds-text-primary) !important; }
+
+  /* ── Shell header (always gray-100 regardless of theme) ── */
+  .c-header         { background: var(--cds-shell-header-bg) !important; }
+  .c-header__name   { color: #a8a8a8 !important; }
+  .c-header__title  { color: #f4f4f4 !important; }
+  .c-header__divider { background: #393939 !important; }
+
+  /* ── Shell side-nav ── */
+  .c-sidenav { background: var(--cds-shell-bg) !important; border-right: 2px solid var(--cds-border-subtle) !important; }
+  .c-sidenav__section-title { color: var(--cds-shell-category) !important; }
+  .c-sidenav__item { color: var(--cds-shell-link) !important; border-left: 3px solid transparent !important; }
+  .c-sidenav__item:hover { background: var(--cds-shell-link-hover-bg) !important; color: var(--cds-shell-hover-text, #0f62fe) !important; border-left-color: var(--cds-shell-accent, #0f62fe) !important; }
+  .c-sidenav__item.active { background: var(--cds-shell-accent-tint, #edf5ff) !important; color: var(--cds-shell-active-text, #0f62fe) !important; border-left-color: var(--cds-shell-accent, #0f62fe) !important; font-weight: 600 !important; }
+  .c-sidenav__item .lab-num { background: var(--cds-shell-accent-tint, #edf5ff) !important; color: var(--cds-shell-active-text, #0f62fe) !important; }
+  .c-sidenav__item.active .lab-num { background: rgba(255,255,255,0.2) !important; color: var(--cds-shell-active-text, #0f62fe) !important; }
+  .c-sidenav__accordion-btn { color: var(--cds-shell-category) !important; }
+  .c-sidenav__accordion-btn:hover { color: var(--cds-shell-hover-text, #0f62fe) !important; }
+
+  /* ── Footer ── */
+  .c-footer { background: var(--cds-background) !important; border-top-color: var(--cds-border-subtle) !important; color: var(--cds-text-secondary) !important; }
+
+  /* ── Typography ── */
+  h2, h3, h4 { color: var(--cds-text-primary) !important; }
+  h2 { border-bottom-color: var(--cds-border-subtle) !important; }
+  p { color: var(--cds-text-primary) !important; }
+  li { color: var(--cds-text-primary) !important; }
+  strong { color: inherit !important; }
+  a { color: var(--cds-link-primary) !important; }
+  .page-header { border-bottom-color: var(--cds-border-subtle) !important; }
+  .page-header__h1 { color: var(--cds-text-primary) !important; }
+  .page-header__eyebrow { color: #0f62fe !important; }
+  html.dark .page-header__eyebrow { color: #78a9ff !important; }
+  .page-header__subtitle { color: var(--cds-text-secondary) !important; }
+  .breadcrumb { color: var(--cds-text-secondary) !important; }
+  .breadcrumb span { color: var(--cds-text-helper) !important; }
+  .lab-img-caption { color: var(--cds-text-helper) !important; }
+  .section-divider { border-top-color: var(--cds-border-subtle) !important; }
+
+  /* ── Surfaces / Cards ── */
+  .lab-card, .objective-tile, .prereq-list,
+  .file-card, .access-box, .update-notice,
+  .link-box, .node-card, .obj-item {
+    background: var(--cds-background) !important;
+    border-color: var(--cds-border-subtle) !important;
+    color: var(--cds-text-primary) !important;
+  }
+  .lab-card__title { color: var(--cds-text-primary) !important; }
+  .lab-card__desc, .lab-card__num { color: var(--cds-text-secondary) !important; }
+
+  /* ── Tables ── */
+  table th, .vehicle-table th { background: #393939 !important; color: #f4f4f4 !important; }
+  html.dark table th, html.dark .vehicle-table th { background: #474747 !important; color: #f4f4f4 !important; }
+  table td, .vehicle-table td { color: var(--cds-text-primary) !important; border-bottom-color: var(--cds-border-subtle) !important; }
+  table tr:nth-child(even) td,
+  .vehicle-table tr:nth-child(even) td { background: var(--cds-layer-01) !important; }
+
+  /* ── Code ── */
+  .code-block, .questions-block {
+    background: var(--cds-code-bg) !important;
+    color: var(--cds-code-text) !important;
+  }
+  code {
+    background: var(--cds-layer-02) !important;
+    color: var(--cds-text-primary) !important;
+    border: 1px solid var(--cds-border-subtle) !important;
+  }
+
+  /* ── Callouts — light = tint, dark = dark tint ── */
+  .callout--note    { background: var(--cds-notification-info-bg) !important; }
+  .callout--tip     { background: var(--cds-notification-success-bg) !important; }
+  .callout--warning { background: var(--cds-notification-warning-bg) !important; }
+  .callout--danger  { background: var(--cds-notification-error-bg) !important; }
+  .callout p, .callout li { color: var(--cds-text-primary) !important; }
+  /* callout titles — light */
+  .callout--note    .callout__title { color: #0043ce !important; }
+  .callout--tip     .callout__title { color: #198038 !important; }
+  .callout--warning .callout__title { color: #8a3800 !important; }
+  .callout--danger  .callout__title { color: #a2191f !important; }
+  /* callout titles — dark (lighter for contrast) */
+  html.dark .callout--note    .callout__title { color: #78a9ff !important; }
+  html.dark .callout--tip     .callout__title { color: #42be65 !important; }
+  html.dark .callout--warning .callout__title { color: #f1c21b !important; }
+  html.dark .callout--danger  .callout__title { color: #ff8389 !important; }
+
+  /* ── Hero attention (informational, always dark) ── */
+  .hero-attention { background: #262626 !important; }
+  .hero-attention p { color: #f4f4f4 !important; }
+
+  /* ── Nav (prev/next) ── */
+  .lab-nav { border-top-color: var(--cds-border-subtle) !important; }
+  .lab-nav a { color: #0f62fe !important; border-color: #0f62fe !important; background: transparent !important; }
+  .lab-nav a:hover { background: #edf5ff !important; color: #0f62fe !important; }
+  .lab-nav a.primary { background: #0f62fe !important; color: #ffffff !important; border-color: #0f62fe !important; }
+  .lab-nav a.primary:hover { background: #0043ce !important; color: #ffffff !important; }
+  html.dark .lab-nav a { color: #78a9ff !important; border-color: #78a9ff !important; background: transparent !important; }
+  html.dark .lab-nav a:hover { background: #001d6c !important; color: #78a9ff !important; }
+  html.dark .lab-nav a.primary { background: #0f62fe !important; color: #ffffff !important; border-color: #0f62fe !important; }
+  html.dark .lab-nav a.primary:hover { background: #0043ce !important; color: #ffffff !important; }
+  /* CTA button — always blue bg, always white text */
+  .cta-btn { background: #0f62fe !important; color: #ffffff !important; }
+  .cta-btn:hover { background: #0043ce !important; color: #ffffff !important; }
+
+  /* ── Images ── */
+  .lab-img { border-color: var(--cds-border-subtle) !important; }
+
+  /* ── File cards ── */
+  .file-card__body, .file-card__actions { border-color: var(--cds-border-subtle) !important; }
+  .file-card__thumb { background: var(--cds-layer-01) !important; border-color: var(--cds-border-subtle) !important; }
+  .file-card__name { color: var(--cds-text-primary) !important; }
+  .file-card__desc, .file-card__meta { color: var(--cds-text-secondary) !important; }
+  html.dark .file-card__icon--pdf { background: #2d0709 !important; }
+  html.dark .file-card__icon--txt { background: #071908 !important; }
+
+  /* ── Access box ── */
+  .access-box__value { background: var(--cds-layer-01) !important; border-color: var(--cds-border-subtle) !important; color: var(--cds-text-primary) !important; }
+  .access-box__label { color: var(--cds-text-secondary) !important; }
+
+  /* ── Tag pills ── */
+  .tag--blue { background: #edf5ff !important; color: #0043ce !important; }
+  html.dark .tag--blue { background: #001d6c !important; color: #78a9ff !important; }
+  .tag--red  { background: #fff1f1 !important; color: #a2191f !important; }
+  html.dark .tag--red  { background: #2d0709 !important; color: #ff8389 !important; }
+  .tag--green{ background: #defbe6 !important; color: #0e6027 !important; }
+  html.dark .tag--green { background: #071908 !important; color: #42be65 !important; }
+
+  /* ── Theme toggle button ── */
+  .theme-toggle { display: flex; align-items: center; justify-content: center; margin-left: auto; width: 36px; height: 36px; border: none; border-radius: 50%; background: transparent; color: #a8a8a8; cursor: pointer; flex-shrink: 0; transition: color .15s, background .15s; }
+  .theme-toggle:hover { background: rgba(255,255,255,0.1); color: #f4f4f4; }
+  .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+</style>
+<link rel="stylesheet" href="bootcamp.css">
+<script src="bootcamp-nav.js" defer></script>
+</head>
+<body>
+
+<header class="c-header">
+  <button class="bootcamp-menu" type="button" aria-controls="bootcamp-sidebar" aria-expanded="false">Menu</button>
+    <a class="c-header__logo" href="index.html">
+    <img class="c-header__brand-image" src="ibm-8-bar.svg" alt="IBM">
+  </a>
+  <div class="c-header__divider"></div>
+  <span class="c-header__name">watsonx Orchestrate</span>
+  <div class="c-header__divider"></div>
+  <span class="c-header__title">Controle e Governança de Agentes de IA</span>
+  <button class="theme-toggle" id="themeToggle" title="Alternar tema" aria-label="Alternar tema claro/escuro">
+    <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+  </button>
+</header>
+
+<nav class="c-sidenav" id="bootcamp-sidebar" aria-label="Laboratórios e materiais">
+  <div class="c-sidenav__section-title">Visão Geral</div>
+  <a class="c-sidenav__item" href="index.html">Introdução</a>
+  <div class="c-sidenav__section-title">Governança de Agentes</div>
+  <a class="c-sidenav__item" href="lab00.html"><span class="lab-num">Lab 00</span>Conhecendo a plataforma</a>
+  <a class="c-sidenav__item" href="lab1.html"><span class="lab-num">Lab 1</span>Data Poisoning</a>
+  <a class="c-sidenav__item" href="lab2.html"><span class="lab-num">Lab 2</span>Agentes Externos</a>
+  <a class="c-sidenav__item" href="lab3.html"><span class="lab-num">Lab 3</span>Controles</a>
+  <a class="c-sidenav__item" href="lab4.html"><span class="lab-num">Lab 4</span>Avaliação de Agentes</a>
+  <a class="c-sidenav__item" href="lab5.html"><span class="lab-num">Lab 5</span>Debugging</a>
+  <a class="c-sidenav__item" href="lab6.html"><span class="lab-num">Lab 6</span>Versionamento e Deploy</a>
+  <a class="c-sidenav__item active" href="lab7.html" aria-current="page"><span class="lab-num">Lab 7</span>Control Plane</a>
+  <div class="c-sidenav__section-title">Construindo Workflows</div>
+  <a class="c-sidenav__item" href="lab-workflow-1.html"><span class="lab-num">WF 1</span>Construindo Workflows</a>
+  <a class="c-sidenav__item" href="lab-workflow-2.html"><span class="lab-num">WF 2</span>Mensagens &amp; Ramificações</a>
+  <a class="c-sidenav__item" href="lab-workflow-3.html"><span class="lab-num">WF 3</span>Tratamento de Exceções</a>
+  <div class="c-sidenav__section-title">ADK (Developer experience)</div>
+  <a class="c-sidenav__item" href="lab-adk-1.html"><span class="lab-num">ADK 1</span>Ambiente e Primeiro Agente</a>
+  <a class="c-sidenav__item" href="lab-adk-2.html"><span class="lab-num">ADK 2</span>Tools em Python</a>
+  <a class="c-sidenav__item" href="lab-adk-3.html"><span class="lab-num">ADK 3</span>Multiagente e Publicação</a>
+
+  <button class="c-sidenav__accordion-btn" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded')==='true'?'false':'true'); this.nextElementSibling.classList.toggle('open');">
+    Materiais
+    <svg class="chevron" viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg>
+  </button>
+  <div class="c-sidenav__accordion-body">
+  <a class="c-sidenav__item" href="control-planning.html">Control Planning</a>
+  <a class="c-sidenav__item" href="workflow-documents.html">Workflow</a>
+  </div>
+</nav>
+
+<main class="c-content">
+  <div class="breadcrumb">
+    <a href="index.html">Início</a>
+    <span>›</span>
+    <span>Laboratório 7</span>
+  </div>
+
+<div class="page-header"><div class="page-header__eyebrow">Laboratório 7</div><h1 class="page-header__h1" id="monitoramento-em-tempo-real-e-control-plane-do-watsonx-orchestrate" style="scroll-margin-top:64px;">Monitoramento em Tempo Real e Control Plane do watsonx Orchestrate</h1></div>
+<h2 id="visão-geral" style="scroll-margin-top:64px;">Visão Geral</h2>
+<p>Este laboratório apresenta o <strong>Agentic Control Plane</strong> do <strong>watsonx Orchestrate</strong>: um conjunto de painéis e ferramentas que reúne, em um só lugar, a visão de adoção, custos, qualidade, confiabilidade e segurança dos agentes e workflows da sua instância.</p>
+<p>Ao longo das atividades, você vai analisar um agente em detalhe pelo <strong>Observability</strong>, percorrer as áreas de governança (controles, permissões, conexões e credenciais), conhecer o <strong>AI gateway</strong>, conversar com o assistente do dashboard e navegar pelas abas do painel. No fim, vai gerar tráfego real com um agente publicado e ver o dashboard reagir.</p>
+<p><strong>O monitoramento contínuo é essencial para garantir a eficiência dos agentes em produção, identificar comportamentos inesperados e agir proativamente na resolução de problemas antes que eles impactem a experiência dos usuários.</strong></p>
+<p>Conhecer essas ferramentas permite identificar rapidamente pontos de atenção, investigar falhas, acompanhar o consumo de tokens e revisar controles, permissões, conexões e credenciais dos seus agentes antes que eles sejam expostos a usuários reais.</p>
+<div class="callout callout--note"><div><div class="callout__title">NOTE</div>
+
+<p>Os prints deste laboratório vêm de um ambiente recém-montado. Até a Parte 5, quase todos os painéis do dashboard aparecem como <code>No ... recorded in this period</code>, porque ainda não houve conversas com agentes publicados no período. No seu tenant os valores serão outros. Sempre que um painel parecer vazio, confira primeiro a janela de tempo selecionada.</p>
+</div></div>
+<p><strong>O que você vai fazer:</strong></p>
+<ul>
+<li>Analisar o uso de um agente pelo <strong>Observability</strong>;</li>
+<li>Revisar controles, permissões, conexões e credenciais na área <strong>GOVERN &amp; OPERATE</strong>;</li>
+<li>Conhecer o <strong>AI gateway</strong> e o diretório de agentes externos;</li>
+<li>Perguntar ao assistente do dashboard e percorrer as seis abas do painel;</li>
+<li>Conversar com um agente publicado, registrar feedback e ver os painéis ganharem dados.</li>
+</ul>
+<nav aria-labelledby="índice" style="background:var(--bg-surface);border:1px solid var(--border);padding:20px 24px;margin:32px 0;"><h2 id="índice" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.32px;color:var(--text-secondary);margin:0 0 10px;padding:0;border:0;scroll-margin-top:64px;">Índice</h2>
+<ul style="list-style:none;padding:0;margin:0;">
+<li><a href="#monitoramento-em-tempo-real-e-control-plane-do-watsonx-orchestrate">Monitoramento em Tempo Real e Control Plane do watsonx Orchestrate</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#vis%C3%A3o-geral">Visão Geral</a></li>
+<li><a href="#%C3%ADndice">Índice</a></li>
+<li><a href="#pr%C3%A9-requisitos">Pré-requisitos</a></li>
+<li><a href="#parte-1-observability-a-vis%C3%A3o-de-um-agente">Parte 1: Observability, a visão de um agente</a></li>
+<li><a href="#parte-2-governan%C3%A7a-de-controles-a-credenciais">Parte 2: Governança, de controles a credenciais</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#controls-as-regras-em-vigor">Controls: as regras em vigor</a></li>
+<li><a href="#agent-permissions-o-que-cada-agente-pode-acessar">Agent permissions: o que cada agente pode acessar</a></li>
+<li><a href="#connections-integra%C3%A7%C3%B5es-com-aplica%C3%A7%C3%B5es">Connections: integrações com aplicações</a></li>
+<li><a href="#credentials-credenciais-do-time">Credentials: credenciais do time</a></li>
+</ul>
+</li>
+<li><a href="#parte-3-ai-gateway">Parte 3: AI gateway</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#ai-gateway-vis%C3%A3o-geral">AI gateway: visão geral</a></li>
+<li><a href="#agent-directory-agentes-externos">Agent directory: agentes externos</a></li>
+</ul>
+</li>
+<li><a href="#parte-4-o-dashboard-do-control-plane">Parte 4: O dashboard do Control Plane</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#perguntando-ao-assistente-do-dashboard">Perguntando ao assistente do dashboard</a></li>
+<li><a href="#percorrendo-as-abas-do-dashboard">Percorrendo as abas do dashboard</a></li>
+<li><a href="#personalizando-o-dashboard">Personalizando o dashboard</a></li>
+</ul>
+</li>
+<li><a href="#parte-5-gerando-tr%C3%A1fego-real-e-vendo-o-dashboard-reagir">Parte 5: Gerando tráfego real e vendo o dashboard reagir</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#conversando-com-o-agente-de-busca-no-chat">Conversando com o Agente de Busca no Chat</a></li>
+<li><a href="#registrando-feedback">Registrando feedback</a></li>
+<li><a href="#uma-segunda-pergunta">Uma segunda pergunta</a></li>
+<li><a href="#o-dashboard-depois-do-uso">O dashboard depois do uso</a></li>
+</ul>
+</li>
+<li><a href="#entendendo-as-m%C3%A9tricas">Entendendo as Métricas</a></li>
+<li><a href="#resumo">Resumo</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#sou-desenvolvedor-e-quero-me-aprofundar-no-watsonx-orchestrate">Sou desenvolvedor e quero me aprofundar no watsonx Orchestrate</a></li>
+</ul>
+</li>
+<li><a href="#pr%C3%B3ximos-passos">Próximos Passos</a></li>
+</ul>
+</li>
+</ul></nav>
+
+<h2 id="pré-requisitos" style="scroll-margin-top:64px;">Pré-requisitos</h2>
+<ul>
+<li>Os agentes criados nos labs anteriores: <strong>Agente de Busca</strong>, <strong>Assistente de Compra de Veículos</strong>, <strong>Agente de suporte ao revendedor</strong> e o agente externo <strong>Agente Langflow de Buscas</strong>;</li>
+<li>O controle <strong>Números de telefone</strong>, do tipo PII Filter, criado no Lab 3;</li>
+<li>Para a Parte 5, o <strong>Agente de Busca</strong> publicado em Live. Se ele ainda não estiver publicado, abra o agente, vá à aba <strong>Deploy</strong>, crie uma versão em <strong>Create version</strong> e publique com <strong>Deploy to Live</strong>.</li>
+</ul>
+<h2 id="parte-1-observability-a-visão-de-um-agente" style="scroll-margin-top:64px;">Parte 1: Observability, a visão de um agente</h2>
+<p>Abra o menu lateral (☰). Em <strong>AGENTOPS</strong>, clique em <strong>Observability</strong> e abra o <strong>Agente de Busca</strong>.</p>
+<p>Repare na organização do menu, que você vai usar no resto do laboratório:</p>
+<table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Itens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BUILD &amp; RUN</code></td>
+<td>Catalog, Active inventory, Phone</td>
+</tr>
+<tr>
+<td><code>AGENTOPS</code></td>
+<td>Optimization, Observability</td>
+</tr>
+<tr>
+<td><code>GOVERN &amp; OPERATE</code></td>
+<td>Controls, Agent permissions, Connections, Credentials</td>
+</tr>
+<tr>
+<td><code>AI GATEWAY</code> (Preview)</td>
+<td>Overview, Models, MCP servers, Agent directory, Discover agents, Platforms</td>
+</tr>
+<tr>
+<td><code>ADMINISTRATION</code></td>
+<td>Access management, Settings</td>
+</tr>
+</tbody>
+</table>
+<p>A página do <strong>Agente de Busca</strong> tem as abas <strong>Overview</strong> e <strong>Conversations</strong>, um filtro e o seletor de período (no exemplo, <strong>Last 4 hrs</strong>). Na <strong>Overview</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Valor no exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Total conversations</code></td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>Input token count</code></td>
+<td>6.1k</td>
+</tr>
+<tr>
+<td><code>Output token count</code></td>
+<td>667</td>
+</tr>
+<tr>
+<td><code>Unique users</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>Avg conversation duration</code></td>
+<td>14s</td>
+</tr>
+<tr>
+<td><code>Avg message latency</code></td>
+<td>14.4s</td>
+</tr>
+</tbody>
+</table>
+<p>Abaixo, três gráficos:</p>
+<ul>
+<li><strong>Usage trend:</strong> mensagens por dia, com 14 no total;</li>
+<li><strong>User feedback:</strong> avaliações positivas e negativas, nenhuma até aqui;</li>
+<li><strong>Evaluation</strong> (Preview): distribuição das mensagens pela métrica escolhida no seletor, aqui <strong>Relevance</strong>. No exemplo, 3 mensagens estão na faixa 0.0–0.2, marcadas como <strong>Low Risk</strong>.</li>
+</ul>
+<p>O menu ⋮ de cada gráfico tem a opção <strong>Export to CSV</strong>, para levar os dados para fora da ferramenta.</p>
+<img alt="Observability do Agente de Busca com o menu Export to CSV aberto" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_20.png"/>
+<h2 id="parte-2-governança-de-controles-a-credenciais" style="scroll-margin-top:64px;">Parte 2: Governança, de controles a credenciais</h2>
+<p>Os quatro itens de <strong>GOVERN &amp; OPERATE</strong> respondem a perguntas diferentes: que regras estão valendo, o que cada agente pode acessar, com que sistemas ele se conecta e com que credenciais.</p>
+<h3 id="controls-as-regras-em-vigor" style="scroll-margin-top:64px;">Controls: as regras em vigor</h3>
+<p>Clique em <strong>Controls</strong>. A página abre na aba <strong>Asset Controls</strong>, ao lado de <strong>Enterprise Controls</strong>, com um resumo no topo:</p>
+<table>
+<thead>
+<tr>
+<th>Total number of controls</th>
+<th>Agent Controls</th>
+<th>Model Controls</th>
+<th>MCP Tool Controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>Logo abaixo está o card do controle criado no Lab 3:</p>
+<ul>
+<li><strong>Nome:</strong> Números de telefone</li>
+<li><strong>Tipo:</strong> PII Filter</li>
+<li><strong>Status:</strong> Active</li>
+<li><strong>Descrição:</strong> Controle destinado a números de telefone</li>
+<li><strong>Applies to:</strong> 4 Agents</li>
+</ul>
+<p>O botão <strong>Create Control</strong> abre o mesmo assistente de criação que você usou no Lab 3.</p>
+<img alt="Página Controls com o controle Números de telefone" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_21.png"/>
+<h3 id="agent-permissions-o-que-cada-agente-pode-acessar" style="scroll-margin-top:64px;">Agent permissions: o que cada agente pode acessar</h3>
+<p>Clique em <strong>Agent permissions</strong>. Abre o <strong>Security control center</strong>, na aba <strong>Agents</strong>.</p>
+<p>A seção <strong>Agent access overview</strong> separa os agentes por origem: <code>Native (4)</code>, <code>Imported (0)</code> e <code>External (1)</code>. A tabela lista cada agente com o identificador, a data e o autor da última atualização e dois links <strong>View all</strong>: um para os recursos acessíveis (<strong>Accessible resources</strong>) e outro para as permissões (<strong>Agent permissions</strong>).</p>
+<img alt="Aba Agents do Security control center" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_22.png"/>
+<p>Abra o <strong>Agente de Busca</strong>. O painel de detalhes mostra:</p>
+<ul>
+<li><strong>Resumo:</strong> <code>Connections 1</code>, <code>Accessible tools 0</code> e <code>Permissions 0</code>;</li>
+<li><strong>Agent permissions overview:</strong> a conexão <code>apikey_external_agent</code> (Custom), autenticada por <strong>API Key</strong> com <strong>Team credentials</strong> no ambiente <strong>Live</strong>, com permissões <code>Not applicable</code>;</li>
+<li><strong>Agent identity:</strong> desligado;</li>
+<li><strong>Agent details:</strong> o UUID do agente e as datas e os autores da criação e da última atualização;</li>
+<li><strong>Edit agent:</strong> no topo, leva direto à edição do agente.</li>
+</ul>
+<div class="callout callout--note"><div>
+<p>É aqui que você responde, de forma auditável, à pergunta "o que exatamente esse agente pode acessar?". O Agente de Busca, por exemplo, não tem tools e só alcança o mundo externo pela conexão com o agente Langflow.</p>
+</div></div>
+<img alt="Detalhes de acesso do Agente de Busca" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_23.png"/>
+<h3 id="connections-integrações-com-aplicações" style="scroll-margin-top:64px;">Connections: integrações com aplicações</h3>
+<p>Clique em <strong>Connections</strong>. Os filtros separam as conexões em <code>Custom (1)</code>, <code>Knowledge (0)</code> e <code>Pre-built (174)</code>; esta última reúne as conexões prontas disponíveis para uso.</p>
+<p>A tabela mostra, para cada conexão, o tipo de autenticação nos ambientes <strong>Draft</strong> e <strong>Live</strong> e a data da última atualização. A <code>apikey_external_agent</code> usa <strong>API Key</strong> com <strong>Team credentials</strong> nos dois ambientes. O botão <strong>Add connection</strong> cria uma nova integração.</p>
+<img alt="Aba Connections do Security control center" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_24.png"/>
+<h3 id="credentials-credenciais-do-time" style="scroll-margin-top:64px;">Credentials: credenciais do time</h3>
+<p>Clique em <strong>Credentials</strong>. Abre a aba <strong>Team credentials</strong>, com as credenciais compartilhadas pelo time. Elas são informadas durante a configuração de uma conexão e ficam separadas por ambiente: <code>Draft environment (1)</code> e <code>Live environment (1)</code>. No exemplo, aparece a credencial <strong>API Key</strong> da <code>apikey_external_agent</code>.</p>
+<div class="callout callout--note"><div><div class="callout__title">NOTE</div>
+
+<p>A nota no topo da página lembra que as credenciais individuais de cada pessoa ficam em <strong>Settings &gt; Member credentials</strong>.</p>
+</div></div>
+<img alt="Aba Team credentials do Security control center" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_25.png"/>
+<h2 id="parte-3-ai-gateway" style="scroll-margin-top:64px;">Parte 3: AI gateway</h2>
+<div class="callout callout--note"><div><div class="callout__title">NOTE</div>
+
+<p>O AI gateway é um recurso em <strong>preview</strong>: as funcionalidades podem mudar antes da disponibilidade geral.</p>
+</div></div>
+<h3 id="ai-gateway-visão-geral" style="scroll-margin-top:64px;">AI gateway: visão geral</h3>
+<p>Em <strong>AI GATEWAY</strong>, clique em <strong>Overview</strong>. O AI gateway é um ponto único para proteger, governar e monitorar as interações de IA da instância.</p>
+<ul>
+<li><strong>Gateway assets:</strong> Models 11, MCP servers 0, Tools 0 e Agents 1;</li>
+<li><strong>Total assets:</strong> 12 no total (Agents 1, MCP servers 0, Models 11).</li>
+</ul>
+<p>O diagrama <strong>AI gateway topology</strong> mostra o papel do gateway entre quem chama e o que é chamado:</p>
+<table>
+<thead>
+<tr>
+<th>Entradas</th>
+<th>Camadas do gateway</th>
+<th>Destinos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chat, REST / OpenAI, Slack / Teams, Voice, Microsoft 365, API and virtual keys</td>
+<td>Identity and RBAC, Controls, Cross-flow policy, Routing and load balancing, Metering / trace</td>
+<td>LLM providers (11 Models), MCP servers (0 Servers), A2A agents (1 Agents), REST / gRPC</td>
+</tr>
+</tbody>
+</table>
+<p>O próprio painel avisa que o diagrama é ilustrativo (<em>Diagram is for representative purpose only</em>), mas ele deixa claro onde entram os controles, o roteamento e a medição de uso.</p>
+<img alt="Visão geral do AI gateway" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_26.png"/>
+<h3 id="agent-directory-agentes-externos" style="scroll-margin-top:64px;">Agent directory: agentes externos</h3>
+<p>Clique em <strong>Agent directory</strong>. Esta área gerencia os agentes de IA externos disponíveis na plataforma. O contador <strong>Agents - External</strong> mostra 1: o <strong>Agente Langflow de Buscas</strong>, importado no Lab 2, com protocolo <code>external_chat/A2A/0.3.0</code>, data de importação e <strong>Agent Id</strong>. O botão <strong>Add agent</strong> registra um novo agente externo.</p>
+<img alt="Agent directory com o Agente Langflow de Buscas" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_27.png"/>
+<p>Abra o menu ⋮ da linha. As opções são <strong>View Details</strong>, <strong>Edit agent</strong>, <strong>View Analytics</strong> e <strong>Delete</strong>.</p>
+<img alt="Menu de ações do agente externo" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_28.png"/>
+<h2 id="parte-4-o-dashboard-do-control-plane" style="scroll-margin-top:64px;">Parte 4: O dashboard do Control Plane</h2>
+<p>No menu lateral, clique em <strong>Home</strong>. O dashboard abre com uma saudação e um resumo dos agentes ativos e usuários dos últimos 30 dias; neste ambiente, <code>0 active agents and 0 users</code>.</p>
+<p>Ao lado do dashboard fica o painel do assistente, com a mensagem <strong>Welcome to watsonx Orchestrate</strong>. Ele resume analytics de agentes, compara confiabilidade e latência, revisa uso de tokens e custos, inspeciona tendências de feedback, aponta agentes sem avaliação e investiga o que precisa de atenção. Há três sugestões prontas: <strong>Performance hotspots</strong>, <strong>Coverage gaps</strong> e <strong>Feedback investigation</strong>.</p>
+<p>No topo do dashboard ficam a barra de abas, o filtro <strong>All workspaces</strong>, o seletor <strong>24h / 7d</strong>, o botão de atualizar (↻), o botão de personalização (lápis) e <strong>Create agent</strong>.</p>
+<img alt="Dashboard do Control Plane com o painel do assistente" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_29.png"/>
+<h3 id="perguntando-ao-assistente-do-dashboard" style="scroll-margin-top:64px;">Perguntando ao assistente do dashboard</h3>
+<p>Digite a pergunta abaixo no campo do assistente e envie:</p>
+<pre class="code-block">qual a orientação você pode me dar sobre os meus agentes?
+</pre>
+<img alt="Pergunta digitada no assistente do dashboard" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_30.png"/>
+<p>Enquanto prepara a resposta, o assistente mostra o que está fazendo: <em>Getting the agent set up to handle this...</em>, <em>Thinking this through...</em> e <em>Generating code...</em></p>
+<img alt="Assistente processando a pergunta" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_31.png"/>
+<p>A resposta tem três blocos:</p>
+<ul>
+<li><strong>Diagnóstico:</strong> nos últimos 7 dias não houve atividade (0 conversas, mensagens, usuários ativos, chamadas de LLM, tokens e custo);</li>
+<li><strong>Pontos de atenção:</strong> 3 agentes sem avaliações, 3 agentes não implantados e nenhum dado de tráfego real para avaliar adoção, latência, taxa de falha ou custo;</li>
+<li><strong>Orientação em 4 passos:</strong> publicar só os agentes com objetivo claro; testar e avaliar antes de tirar conclusões de desempenho; se a expectativa era haver uso, revisar publicação, acesso, onboarding e instruções; acompanhar erro, latência e custo por conversa só depois de gerar tráfego.</li>
+</ul>
+<p>O fechamento resume: o problema agora não é desempenho, e sim falta de uso e de validação dos agentes. Use <strong>Show Reasoning</strong> para ver o raciocínio, os ícones de positivo e negativo para avaliar a resposta e o ícone de cópia para reaproveitar o texto.</p>
+<div class="callout callout--note"><div>
+<p>Guarde essa orientação: na Parte 5 você vai segui-la, usando um agente publicado para que os painéis ganhem dados.</p>
+</div></div>
+<div class="callout callout--tip" style="border-color:var(--carbon-green-60);"><div><div class="callout__title">TIP</div>
+
+<p>O assistente responde no idioma da pergunta, então você pode conversar com ele em português mesmo com a interface em inglês. Vale testar perguntas como "qual agente consumiu mais tokens esta semana?" ou "quais agentes ainda não têm casos de teste?".</p>
+</div></div>
+<img alt="Resposta do assistente com a orientação sobre os agentes" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_32.png"/>
+<h3 id="percorrendo-as-abas-do-dashboard" style="scroll-margin-top:64px;">Percorrendo as abas do dashboard</h3>
+<p>O filtro <strong>All workspaces</strong> escolhe o workspace, e o seletor <strong>24h / 7d</strong> define a janela de tempo de todos os painéis. As setas <code>&lt;</code> e <code>&gt;</code> nas pontas da barra rolam as abas quando elas não cabem na tela.</p>
+<h4 id="overview-o-resumo-do-ambiente" style="scroll-margin-top:64px;">Overview: o resumo do ambiente</h4>
+<p><strong>1.</strong> A aba <strong>Overview</strong> vem selecionada. Ela reúne:</p>
+<ul>
+<li><strong>Messages</strong> e <strong>Feedback:</strong> sem dados neste período;</li>
+<li><strong>Agent deployments:</strong> 1 agente Live (Live 25%, Draft 75%);</li>
+<li><strong>Agents evaluated:</strong> 1 agente avaliado (Evaluated 20%, Not evaluated 80%);</li>
+<li><strong>Agent origin:</strong> 5 agentes (Native 80%, Imported 0%, External 20%);</li>
+<li><strong>Controls:</strong> 1 controle (For agent 100%, For tool 0%, For model 0%);</li>
+<li><strong>Needs attention:</strong> agrupa o que pede ação (<strong>No test cases</strong>, 3 agentes sem casos de teste; <strong>Agents not evaluated</strong>, 3 agentes não avaliados nos últimos 7 dias; <strong>Inactive agents</strong>, 4 agentes sem conversas nos últimos 7 dias) e confirma o que está em ordem (<strong>All credentials valid</strong>, <strong>No execution issues</strong>, <strong>No quality issues</strong>).</li>
+</ul>
+<img alt="Aba Overview do dashboard" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_33.png"/>
+<p>Role a página para ver <strong>Usage trends</strong> (Active users, Active agents, Messages e Token usage) e <strong>Operational trends</strong> (Message failure rate, Conversations with errors, Messages / Conversation e Latency (P50)). Por enquanto, todos estão sem dados.</p>
+<img alt="Usage trends e Operational trends sem dados" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_34.png"/>
+<h4 id="adoption-engajamento-e-uso" style="scroll-margin-top:64px;">Adoption: engajamento e uso</h4>
+<p><strong>2.</strong> Clique em <strong>Adoption</strong>.</p>
+<ul>
+<li><strong>Engagement depth:</strong> Users per agent, Conversations per user, Messages per conversation e LLM calls per conversation;</li>
+<li><strong>Agent analytics:</strong> o comportamento de cada agente no período. O link <strong>View agent analytics</strong> abre o analytics por agente, como na Parte 1.</li>
+</ul>
+<img alt="Aba Adoption do dashboard" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_35.png"/>
+<p>Role a página para ver <strong>Adoption trends</strong>, ainda sem atividade, e <strong>Model usage distribution</strong>: 11 modelos disponíveis e 1 em uso, o <strong>GPT-OSS 120B</strong>, usado por 4 agentes.</p>
+<img alt="Adoption trends e Model usage distribution" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_36.png"/>
+<h4 id="finops-consumo-de-tokens" style="scroll-margin-top:64px;">FinOps: consumo de tokens</h4>
+<p><strong>3.</strong> Clique em <strong>FinOps</strong>.</p>
+<ul>
+<li><strong>Token summary:</strong> Total tokens, Input tokens, Output tokens e LLM calls;</li>
+<li><strong>Token usage:</strong> o consumo agrupado por agente (<strong>By agent</strong>) ou por modelo (<strong>By model</strong>).</li>
+</ul>
+<img alt="Aba FinOps do dashboard" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_37.png"/>
+<p>Role a página para ver <strong>Token trends</strong>, a evolução do consumo nos últimos 7 dias.</p>
+<img alt="Token usage e Token trends" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_38.png"/>
+<h4 id="quality-qualidade-das-respostas" style="scroll-margin-top:64px;">Quality: qualidade das respostas</h4>
+<p><strong>4.</strong> Clique em <strong>Quality</strong>.</p>
+<ul>
+<li><strong>Insights:</strong> <strong>Agents with evaluations</strong> mostra 1 de 5 agentes, o Agente de Busca que você avaliou no Lab 4. <strong>User feedback</strong>, <strong>Helpfulness score</strong> e <strong>Hallucination score</strong> dependem de feedback dos usuários e de avaliações, então aparecem sem dados por enquanto;</li>
+<li><strong>Agent feedback:</strong> o feedback recebido por agente.</li>
+</ul>
+<img alt="Aba Quality do dashboard" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_39.png"/>
+<p>Role a página para ver <strong>Top agents by positive feedback</strong>, <strong>Top agents by negative feedback</strong>, <strong>Tool call success</strong> e, mais abaixo, <strong>Feedback trends</strong>.</p>
+<img alt="Rankings de feedback, Tool call success e Feedback trends" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_40.png"/>
+<h4 id="reliability-confiabilidade-e-desempenho" style="scroll-margin-top:64px;">Reliability: confiabilidade e desempenho</h4>
+<p><strong>5.</strong> Clique em <strong>Reliability</strong>.</p>
+<ul>
+<li><strong>Utilization:</strong> Active models 1 (<em>current snapshot</em>), Messages per conversation, Messages per active agent e <strong>Agents under load</strong> 0 (<em>with trace failures</em>);</li>
+<li><strong>Agent latency:</strong> a latência por agente, ainda com <code>No data available</code>.</li>
+</ul>
+<img alt="Aba Reliability do dashboard" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_41.png"/>
+<p>Role a página para ver <strong>Deployment readiness</strong> (Total tool calls, Failed conversations e P95 Latency) e <strong>Runtime inventory</strong>: Agents 5, Toolkits e Tools sem itens e Knowledge bases 1.</p>
+<img alt="Deployment readiness e Runtime inventory" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_42.png"/>
+<p>No fim da aba ficam <strong>Latency trends</strong> e <strong>Failed messages over time</strong>.</p>
+<img alt="Latency trends e Failed messages over time" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_43.png"/>
+<h4 id="security-and-risk-controles-de-segurança" style="scroll-margin-top:64px;">Security and Risk: controles de segurança</h4>
+<p><strong>6.</strong> Clique em <strong>Security and Risk</strong>.</p>
+<ul>
+<li><strong>Controls summary:</strong> Total controls 1 e Agent controls 1; Tool controls e Model controls sem controles;</li>
+<li><strong>Recent controls:</strong> o controle <strong>Números de telefone</strong>, do tipo <strong>PII Filter</strong>, com asset type <code>agent</code>, enforcement <code>INPUT &amp; OUTPUT</code> e criado em Oct 30, 2026. O link <strong>View all</strong> abre a página Controls da Parte 2.</li>
+</ul>
+<p><strong>7.</strong> Agora clique em <strong>Customize view</strong>, no topo do dashboard.</p>
+<img alt="Aba Security and Risk e o botão Customize view" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_44.png"/>
+<h3 id="personalizando-o-dashboard" style="scroll-margin-top:64px;">Personalizando o dashboard</h3>
+<p>A tela <strong>Customize views</strong> permite montar cada aba do jeito que o seu time precisa:</p>
+<ul>
+<li><strong>Barra de abas:</strong> cada aba tem uma alça (⠿) e pode ser editada separadamente;</li>
+<li><strong>Widget library</strong>, à esquerda: <strong>Add Title</strong> cria um título de seção, e <strong>Default widgets</strong> lista os widgets prontos, com busca (Engagement depth, Agent analytics, Adoption trends, Model usage distribution, Token summary, Token usage, Token trends, Insights e outros em <strong>View all (21)</strong>). O <strong>+</strong> adiciona o widget à aba;</li>
+<li><strong>Canvas:</strong> cada widget tem uma alça para arrastar e um <strong>×</strong> para remover. Os títulos de seção, como <strong>Usage trends</strong>, têm um lápis para editar e um <strong>×</strong> para remover;</li>
+<li><strong>Topo:</strong> <strong>Reset all dashboards to defaults</strong>, <strong>Cancel</strong> e <strong>Save changes</strong>.</li>
+</ul>
+<img alt="Tela Customize views" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_45.png"/>
+<p>Role a página para ver as seções <strong>Usage trends</strong> e <strong>Operational trends</strong> no modo de edição.</p>
+<img alt="Seções Usage trends e Operational trends no modo de edição" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_46.png"/>
+<p>Como este laboratório é só de exploração, não salve. Clique em <strong>Cancel</strong> e confirme em <strong>Discard all changes</strong>. O aviso lembra que descartar as mudanças é irreversível.</p>
+<img alt="Confirmação Discard changes" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_47.png"/>
+<h2 id="parte-5-gerando-tráfego-real-e-vendo-o-dashboard-reagir" style="scroll-margin-top:64px;">Parte 5: Gerando tráfego real e vendo o dashboard reagir</h2>
+<p>Até aqui quase todos os painéis estavam vazios, e o próprio assistente apontou o motivo: falta de uso. Nesta parte você conversa com um agente publicado e volta ao dashboard para ver o efeito.</p>
+<h3 id="conversando-com-o-agente-de-busca-no-chat" style="scroll-margin-top:64px;">Conversando com o Agente de Busca no Chat</h3>
+<p>No menu lateral, clique em <strong>Chat</strong>.</p>
+<img alt="Menu lateral com Chat em destaque" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_48.png"/>
+<div class="callout callout--warning"><div><div class="callout__title">IMPORTANT</div>
+
+<p>O seletor de agentes do Chat mostra apenas agentes publicados. Se o <strong>Agente de Busca</strong> não aparecer na lista, publique-o antes, como indicado nos <a href="#pr%C3%A9-requisitos">Pré-requisitos</a>.</p>
+</div></div>
+<p><strong>1.</strong> Abra o seletor <strong>Agents</strong>.</p>
+<p><strong>2.</strong> Escolha <strong>Agente de Busca</strong>. A lista também traz o <strong>AskOrchestrate</strong>.</p>
+<img alt="Seleção do Agente de Busca no Chat" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_49.png"/>
+<p>Em <strong>New chat</strong>, digite a pergunta abaixo e envie:</p>
+<pre class="code-block">Qual o telefone de Savana Moia da IBM?
+</pre>
+<img alt="Pergunta digitada no Chat" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_50.png"/>
+<p>Enquanto o agente processa, a conversa já aparece no histórico, em <strong>Chats</strong> &gt; <strong>Today</strong>.</p>
+<img alt="Agente processando a pergunta" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_51.png"/>
+<p>O agente se recusa a passar o contato. Ele explica que não tem acesso a contatos de funcionários da IBM ou de outras empresas, lembra que compartilhar esses dados sem permissão pode violar políticas de privacidade e segurança e sugere os canais oficiais da empresa. A resposta traz <strong>Show Reasoning</strong> e os ícones de avaliação.</p>
+<img alt="Resposta do Agente de Busca recusando o pedido" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_52.png"/>
+<h3 id="registrando-feedback" style="scroll-margin-top:64px;">Registrando feedback</h3>
+<p>Passe o mouse sobre o polegar para cima: o rótulo é <strong>Good response</strong>. Clique nele.</p>
+<img alt="Botão Good response" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_53.png"/>
+<p>Abre o formulário <strong>Additional feedback</strong>, com a pergunta <em>What makes you give this rating?</em>:</p>
+<ul>
+<li>Selecione os motivos <strong>Accurate</strong>, <strong>Complete</strong>, <strong>Concise</strong> e <strong>Timely</strong> (há também <strong>Other</strong>);</li>
+<li>Escreva um comentário, como <code>Informações corretas!</code>;</li>
+<li>Clique em <strong>Submit</strong>.</li>
+</ul>
+<div class="callout callout--note"><div><div class="callout__title">NOTE</div>
+
+<p>O próprio formulário pede para não incluir informações sensíveis ou pessoalmente identificáveis no feedback.</p>
+</div></div>
+<img alt="Formulário Additional feedback preenchido" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_54.png"/>
+<h3 id="uma-segunda-pergunta" style="scroll-margin-top:64px;">Uma segunda pergunta</h3>
+<p>Insista no pedido e envie:</p>
+<pre class="code-block">Qual o telefone dela, por favor?
+</pre>
+<p>Desta vez a recusa é curta, <em>"Desculpe, mas não posso fornecer esse tipo de informação."</em>, e vem sem o link <strong>Show Reasoning</strong>. Nas duas tentativas, nenhum número de telefone é exposto.</p>
+<p>Em seguida, volte ao dashboard:</p>
+<p><strong>1.</strong> Abra o menu lateral (☰).</p>
+<p><strong>2.</strong> Clique em <strong>Home</strong>.</p>
+<img alt="Segunda pergunta e caminho de volta para Home" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_55.png"/>
+<h3 id="o-dashboard-depois-do-uso" style="scroll-margin-top:64px;">O dashboard depois do uso</h3>
+<p>Se os números ainda não mudaram, aguarde alguns minutos e clique no botão de atualizar (↻), no topo do dashboard.</p>
+<p>A saudação agora diz <code>1 active agent and 1 user in the last 30 days</code>, e o painel <strong>Feedback</strong> registra o polegar que você deu. Compare com o que você viu na Parte 4:</p>
+<table>
+<thead>
+<tr>
+<th>Painel</th>
+<th>Antes (Parte 4)</th>
+<th>Depois</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saudação</td>
+<td>0 active agents and 0 users</td>
+<td>1 active agent and 1 user</td>
+</tr>
+<tr>
+<td>Messages</td>
+<td>Sem mensagens</td>
+<td>3 mensagens, 100% bem-sucedidas</td>
+</tr>
+<tr>
+<td>Feedback</td>
+<td>Sem feedback</td>
+<td>1 positivo (33%), 0 negativo, 67% sem feedback</td>
+</tr>
+<tr>
+<td>Agent deployments</td>
+<td>1 Live (25%)</td>
+<td>2 Live (50%)</td>
+</tr>
+<tr>
+<td>Inactive agents</td>
+<td>4 agentes</td>
+<td>3 agentes</td>
+</tr>
+</tbody>
+</table>
+<img alt="Dashboard com Messages e Feedback preenchidos" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_56.png"/>
+<p>Role a página até <strong>Usage trends</strong> e <strong>Operational trends</strong>, que agora têm dados:</p>
+<table>
+<thead>
+<tr>
+<th>Gráfico</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Active users</code></td>
+<td>1 usuário único</td>
+</tr>
+<tr>
+<td><code>Active agents</code></td>
+<td>1 agente único</td>
+</tr>
+<tr>
+<td><code>Messages</code></td>
+<td>3 mensagens</td>
+</tr>
+<tr>
+<td><code>Token usage</code></td>
+<td>1.3k tokens, em 5 chamadas de LLM</td>
+</tr>
+<tr>
+<td><code>Message failure rate</code></td>
+<td>0.00%</td>
+</tr>
+<tr>
+<td><code>Conversations with errors</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>Messages / Conversation</code></td>
+<td>1.5</td>
+</tr>
+<tr>
+<td><code>Latency (P50)</code></td>
+<td>21.71 s</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout--note"><div>
+<p><strong>Compare com a Parte 1:</strong> o Observability do Agente de Busca já mostrava 8 conversas e 14 mensagens, mas o dashboard só ganhou dados depois das conversas no Chat. Neste ambiente, o dashboard reflete o uso dos agentes publicados; os testes no Draft Preview aparecem na análise do agente, mas não entram nesses painéis.</p>
+</div></div>
+<img alt="Usage trends e Operational trends com dados" class="lab-img" src="Assets_for_BuildBooks/lab07/lab07_57.png"/>
+<h2 id="entendendo-as-métricas" style="scroll-margin-top:64px;">Entendendo as Métricas</h2>
+<p>Para consultar depois, este é o significado dos indicadores que aparecem nas abas do dashboard:</p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>O que significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Successful / Failed messages</code></td>
+<td>Proporção de mensagens processadas com sucesso e de mensagens que terminaram em erro na janela selecionada.</td>
+</tr>
+<tr>
+<td><code>Positive / Negative / No feedback</code></td>
+<td>Distribuição do feedback dado pelos usuários (polegar para cima, para baixo ou nenhuma avaliação).</td>
+</tr>
+<tr>
+<td><code>Live / Draft agents</code></td>
+<td>Agentes publicados em produção versus agentes ainda em rascunho.</td>
+</tr>
+<tr>
+<td><code>Evaluated / Not evaluated</code></td>
+<td>Agentes que já passaram por avaliação versus os que ainda não têm avaliações executadas.</td>
+</tr>
+<tr>
+<td><code>Native / Imported / External agents</code></td>
+<td>Origem dos agentes: criados no Orchestrate, importados ou conectados a partir de plataformas externas.</td>
+</tr>
+<tr>
+<td><code>Input / Output tokens</code></td>
+<td>Tokens enviados ao modelo (prompt e contexto) e tokens gerados pelo modelo na resposta.</td>
+</tr>
+<tr>
+<td><code>LLM calls</code></td>
+<td>Número de chamadas feitas aos modelos de linguagem no período.</td>
+</tr>
+<tr>
+<td><code>Helpfulness score</code></td>
+<td>Quão útil a resposta do agente foi para a pergunta feita, medido pelas avaliações.</td>
+</tr>
+<tr>
+<td><code>Hallucination score</code></td>
+<td>Indicação de conteúdo gerado sem sustentação nos dados disponíveis ao agente.</td>
+</tr>
+<tr>
+<td><code>Tool call success</code></td>
+<td>Percentual de chamadas de ferramenta concluídas sem erro.</td>
+</tr>
+<tr>
+<td><code>Message failure rate</code></td>
+<td>Percentual de mensagens que terminaram em falha.</td>
+</tr>
+<tr>
+<td><code>Latency (P50) / P95 Latency</code></td>
+<td>Latência mediana e cauda de latência: metade (P50) ou 95% (P95) das respostas ficaram abaixo do valor mostrado.</td>
+</tr>
+<tr>
+<td><code>Agents under load</code></td>
+<td>Agentes com falhas de trace registradas na janela analisada.</td>
+</tr>
+<tr>
+<td><code>PII</code></td>
+<td>Informações pessoalmente identificáveis, como e-mails e telefones, detectadas na entrada do usuário ou na resposta do agente.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="resumo" style="scroll-margin-top:64px;">Resumo</h2>
+<p>Parabéns! 🎉 Você concluiu o Control Plane Lab do watsonx Orchestrate.</p>
+<p>Ao longo deste laboratório, você:</p>
+<ul>
+<li>Analisou o uso do Agente de Busca pelo <strong>Observability</strong>, com conversas, tokens, latência, feedback e avaliações;</li>
+<li>Percorreu a área <strong>GOVERN &amp; OPERATE</strong>: o controle PII Filter em <strong>Controls</strong>, o que cada agente pode acessar em <strong>Agent permissions</strong>, as integrações em <strong>Connections</strong> e as credenciais do time em <strong>Credentials</strong>;</li>
+<li>Conheceu o <strong>AI gateway</strong>, em preview, e o diretório de agentes externos;</li>
+<li>Perguntou ao assistente do dashboard e navegou pelas seis abas: Overview, Adoption, FinOps, Quality, Reliability e Security and Risk;</li>
+<li>Viu como personalizar o dashboard em <strong>Customize view</strong>;</li>
+<li>Gerou tráfego real com um agente publicado, registrou feedback e viu os painéis ganharem dados.</li>
+</ul>
+<p>Com isso, você agora sabe onde encontrar as principais métricas de adoção, custo, qualidade, confiabilidade e segurança dos seus agentes, e onde revisar os controles, acessos e credenciais que sustentam a governança do seu ambiente.</p>
+<h3 id="sou-desenvolvedor-e-quero-me-aprofundar-no-watsonx-orchestrate" style="scroll-margin-top:64px;">Sou desenvolvedor e quero me aprofundar no watsonx Orchestrate</h3>
+<p>Todas as operações realizadas também estão disponíveis em uma experiência utilizando o ADK, o Agent Development Kit. <a href="https://developer.watson-orchestrate.ibm.com/">Clique aqui</a> para saber mais sobre como criar agentes, tools, bases de conhecimento e muito mais.</p>
+<h2 id="próximos-passos" style="scroll-margin-top:64px;">Próximos Passos</h2>
+<p>Este é o último laboratório desta série. <strong>Abaixo está uma coletânea de links oficiais, documentação, tutoriais e novidades da IBM watsonx Orchestrate e do Agent Development Kit (ADK) para você continuar se aprofundando.</strong></p>
+<div class="callout callout--note"><div>
+<p>Última atualização da coletânea: 15/07/2026.</p>
+</div></div>
+<table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Portal oficial da ADK (Welcome)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/">https://developer.watson-orchestrate.ibm.com/</a></td>
+</tr>
+<tr>
+<td>O que é a ADK</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/getting_started/what_is">https://developer.watson-orchestrate.ibm.com/getting_started/what_is</a></td>
+</tr>
+<tr>
+<td>Instalação / primeiros passos</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/getting_started/installing">https://developer.watson-orchestrate.ibm.com/getting_started/installing</a></td>
+</tr>
+<tr>
+<td>Comandos CLI úteis</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/getting_started/cli">https://developer.watson-orchestrate.ibm.com/getting_started/cli</a></td>
+</tr>
+<tr>
+<td>Exemplos</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/getting_started/examples">https://developer.watson-orchestrate.ibm.com/getting_started/examples</a></td>
+</tr>
+<tr>
+<td>Índice completo da doc (<code>llms.txt</code>)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/llms.txt">https://developer.watson-orchestrate.ibm.com/llms.txt</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>Repositórios e pacotes</b></p>
+<table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub: <code>IBM/ibm-watsonx-orchestrate-adk</code></td>
+<td style="overflow-wrap:anywhere;"><a href="https://github.com/IBM/ibm-watsonx-orchestrate-adk">https://github.com/IBM/ibm-watsonx-orchestrate-adk</a></td>
+</tr>
+<tr>
+<td>PyPI: <code>ibm-watsonx-orchestrate</code></td>
+<td style="overflow-wrap:anywhere;"><a href="https://pypi.org/project/ibm-watsonx-orchestrate/">https://pypi.org/project/ibm-watsonx-orchestrate/</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>Agentes</b></p>
+<table>
+<thead>
+<tr>
+<th>Tópico</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visão geral de agentes</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/agents/overview">https://developer.watson-orchestrate.ibm.com/agents/overview</a></td>
+</tr>
+<tr>
+<td>Criando agentes nativos</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/agents/build_agent">https://developer.watson-orchestrate.ibm.com/agents/build_agent</a></td>
+</tr>
+<tr>
+<td>Escolhendo o estilo do agente (ReAct, Flows, etc.)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/agents/agent_styles">https://developer.watson-orchestrate.ibm.com/agents/agent_styles</a></td>
+</tr>
+<tr>
+<td>Conectar agentes externos (LangGraph, A2A)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/agents/connect_agent">https://developer.watson-orchestrate.ibm.com/agents/connect_agent</a></td>
+</tr>
+<tr>
+<td>Importar e implantar agentes</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/agents/import_agent">https://developer.watson-orchestrate.ibm.com/agents/import_agent</a></td>
+</tr>
+<tr>
+<td>Descrições e instruções de agentes</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/agents/descriptions">https://developer.watson-orchestrate.ibm.com/agents/descriptions</a></td>
+</tr>
+<tr>
+<td>Gerenciar agentes</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/agents/manage_agent">https://developer.watson-orchestrate.ibm.com/agents/manage_agent</a></td>
+</tr>
+<tr>
+<td>Skills specifications (Public Preview)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/agents/skills">https://developer.watson-orchestrate.ibm.com/agents/skills</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>Ferramentas (Tools) e Toolkits</b></p>
+<table>
+<thead>
+<tr>
+<th>Tópico</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visão geral de tools</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/overview">https://developer.watson-orchestrate.ibm.com/tools/overview</a></td>
+</tr>
+<tr>
+<td>Tools em Python</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/create_tool">https://developer.watson-orchestrate.ibm.com/tools/create_tool</a></td>
+</tr>
+<tr>
+<td>Tools baseadas em OpenAPI</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/create_openapi_tool">https://developer.watson-orchestrate.ibm.com/tools/create_openapi_tool</a></td>
+</tr>
+<tr>
+<td>Gerenciamento de dependências Python</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/python_dependency_management">https://developer.watson-orchestrate.ibm.com/tools/python_dependency_management</a></td>
+</tr>
+<tr>
+<td>Estrutura de resposta e anotações de tools</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/tool_response_structure">https://developer.watson-orchestrate.ibm.com/tools/tool_response_structure</a></td>
+</tr>
+<tr>
+<td>Logs de tools Python</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/log_behavior">https://developer.watson-orchestrate.ibm.com/tools/log_behavior</a></td>
+</tr>
+<tr>
+<td>Toolkits: visão geral</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/toolkits/overview">https://developer.watson-orchestrate.ibm.com/tools/toolkits/overview</a></td>
+</tr>
+<tr>
+<td>Toolkits MCP remotos</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/toolkits/remote_mcp_toolkits">https://developer.watson-orchestrate.ibm.com/tools/toolkits/remote_mcp_toolkits</a></td>
+</tr>
+<tr>
+<td>Toolkits MCP locais</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/toolkits/local_mcp_toolkits">https://developer.watson-orchestrate.ibm.com/tools/toolkits/local_mcp_toolkits</a></td>
+</tr>
+<tr>
+<td>Toolkits Python</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/toolkits/python_toolkits">https://developer.watson-orchestrate.ibm.com/tools/toolkits/python_toolkits</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>Agentic Workflows (Flows)</b></p>
+<table>
+<thead>
+<tr>
+<th>Tópico</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entendendo agentic workflows</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/overview">https://developer.watson-orchestrate.ibm.com/tools/flows/overview</a></td>
+</tr>
+<tr>
+<td>Construindo um flow</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/building_flow">https://developer.watson-orchestrate.ibm.com/tools/flows/building_flow</a></td>
+</tr>
+<tr>
+<td>Mapeamento de entrada/saída</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/data_map">https://developer.watson-orchestrate.ibm.com/tools/flows/data_map</a></td>
+</tr>
+<tr>
+<td>Nó de decisões (Public Preview)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/decisions_node">https://developer.watson-orchestrate.ibm.com/tools/flows/decisions_node</a></td>
+</tr>
+<tr>
+<td>Tratamento de erros</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/error_handling">https://developer.watson-orchestrate.ibm.com/tools/flows/error_handling</a></td>
+</tr>
+<tr>
+<td>Atividades multiusuário</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/multi_user">https://developer.watson-orchestrate.ibm.com/tools/flows/multi_user</a></td>
+</tr>
+<tr>
+<td>Mascaramento de dados sensíveis</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/masking_sensitive_data">https://developer.watson-orchestrate.ibm.com/tools/flows/masking_sensitive_data</a></td>
+</tr>
+<tr>
+<td>Scheduler (Public Preview)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/scheduler">https://developer.watson-orchestrate.ibm.com/tools/flows/scheduler</a></td>
+</tr>
+<tr>
+<td>Rodar workflows via MCP (Public Preview)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/mcp_workflows">https://developer.watson-orchestrate.ibm.com/tools/flows/mcp_workflows</a></td>
+</tr>
+<tr>
+<td>Testando um flow</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/testing_flow">https://developer.watson-orchestrate.ibm.com/tools/flows/testing_flow</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>MCP Server (Model Context Protocol)</b></p>
+<table>
+<thead>
+<tr>
+<th>Tópico</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instalando o ADK MCP Server</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_installation">https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_installation</a></td>
+</tr>
+<tr>
+<td>Configurando o ADK MCP Server</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_configuration">https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_configuration</a></td>
+</tr>
+<tr>
+<td>Conectando clientes MCP</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_integration">https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_integration</a></td>
+</tr>
+<tr>
+<td>Documentation MCP Server</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_docs_server">https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_docs_server</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>Developer Edition (ambiente local)</b></p>
+<table>
+<thead>
+<tr>
+<th>Tópico</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O que é a Developer Edition</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/developer_edition/wxOde_overview">https://developer.watson-orchestrate.ibm.com/developer_edition/wxOde_overview</a></td>
+</tr>
+<tr>
+<td>Instalando a Developer Edition</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/developer_edition/wxOde_setup">https://developer.watson-orchestrate.ibm.com/developer_edition/wxOde_setup</a></td>
+</tr>
+<tr>
+<td>Gerenciando o servidor local</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/developer_edition/manage_local_server">https://developer.watson-orchestrate.ibm.com/developer_edition/manage_local_server</a></td>
+</tr>
+<tr>
+<td>Gerenciando a UI local</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/developer_edition/manage_ui">https://developer.watson-orchestrate.ibm.com/developer_edition/manage_ui</a></td>
+</tr>
+<tr>
+<td>Ambiente air-gapped</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/environment/air_gap_environment">https://developer.watson-orchestrate.ibm.com/environment/air_gap_environment</a></td>
+</tr>
+<tr>
+<td>Boletins de segurança</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/developer_edition/security_bulletins">https://developer.watson-orchestrate.ibm.com/developer_edition/security_bulletins</a></td>
+</tr>
+</tbody>
+</table>
+<p><b>Modelos (LLMs)</b></p>
+<table>
+<thead>
+<tr>
+<th>Tópico</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Escolhendo o LLM</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/llm/getting_started_llm">https://developer.watson-orchestrate.ibm.com/llm/getting_started_llm</a></td>
+</tr>
+<tr>
+<td>Gerenciando modelos virtuais</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/llm/managing_llm">https://developer.watson-orchestrate.ibm.com/llm/managing_llm</a></td>
+</tr>
+<tr>
+<td>Políticas de modelo (Public Preview)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/llm/model_policies">https://developer.watson-orchestrate.ibm.com/llm/model_policies</a></td>
+</tr>
+<tr>
+<td>Observabilidade com Langfuse</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/llm/observability">https://developer.watson-orchestrate.ibm.com/llm/observability</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>SDK (Python)</b></p>
+<table>
+<thead>
+<tr>
+<th>Tópico</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Introdução ao SDK</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/sdk_intro">https://developer.watson-orchestrate.ibm.com/sdk/sdk_intro</a></td>
+</tr>
+<tr>
+<td>Client</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/client">https://developer.watson-orchestrate.ibm.com/sdk/client</a></td>
+</tr>
+<tr>
+<td>Context</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/context">https://developer.watson-orchestrate.ibm.com/sdk/context</a></td>
+</tr>
+<tr>
+<td>Memory</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/memory">https://developer.watson-orchestrate.ibm.com/sdk/memory</a></td>
+</tr>
+<tr>
+<td>Chat models</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/chat_wxo">https://developer.watson-orchestrate.ibm.com/sdk/chat_wxo</a></td>
+</tr>
+<tr>
+<td>Embeddings</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/wxo_embeddings">https://developer.watson-orchestrate.ibm.com/sdk/wxo_embeddings</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>Avaliação (Evaluation) e Observabilidade</b></p>
+<table>
+<thead>
+<tr>
+<th>Tópico</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visão geral de avaliação</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/overview">https://developer.watson-orchestrate.ibm.com/evaluate/overview</a></td>
+</tr>
+<tr>
+<td>Avaliando agentes e tools</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/evaluate">https://developer.watson-orchestrate.ibm.com/evaluate/evaluate</a></td>
+</tr>
+<tr>
+<td>Criando dataset de avaliação</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/create_data">https://developer.watson-orchestrate.ibm.com/evaluate/create_data</a></td>
+</tr>
+<tr>
+<td>Avaliação rápida</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/quick_eval">https://developer.watson-orchestrate.ibm.com/evaluate/quick_eval</a></td>
+</tr>
+<tr>
+<td>Rubric Evaluations</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/rubric">https://developer.watson-orchestrate.ibm.com/evaluate/rubric</a></td>
+</tr>
+<tr>
+<td>Teste de vulnerabilidade de LLM</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/llm_vulnerability">https://developer.watson-orchestrate.ibm.com/evaluate/llm_vulnerability</a></td>
+</tr>
+<tr>
+<td>Traces: visão geral</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/traces/overview">https://developer.watson-orchestrate.ibm.com/traces/overview</a></td>
+</tr>
+<tr>
+<td>Traces via CLI</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/traces/traces_with_cli">https://developer.watson-orchestrate.ibm.com/traces/traces_with_cli</a></td>
+</tr>
+<tr>
+<td>Traces via Python</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/traces/traces_with_python">https://developer.watson-orchestrate.ibm.com/traces/traces_with_python</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>Knowledge Bases, Conexões e Canais</b></p>
+<table>
+<thead>
+<tr>
+<th>Tópico</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Knowledge bases: visão geral</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/knowledge_base/overview">https://developer.watson-orchestrate.ibm.com/knowledge_base/overview</a></td>
+</tr>
+<tr>
+<td>Criando knowledge bases</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/knowledge_base/build_kb">https://developer.watson-orchestrate.ibm.com/knowledge_base/build_kb</a></td>
+</tr>
+<tr>
+<td>Por que usar conexões</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/connections/overview">https://developer.watson-orchestrate.ibm.com/connections/overview</a></td>
+</tr>
+<tr>
+<td>Criando conexões</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/connections/build_connections">https://developer.watson-orchestrate.ibm.com/connections/build_connections</a></td>
+</tr>
+<tr>
+<td>Canais: visão geral (Teams, Slack, WhatsApp, SMS...)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/channels/overview">https://developer.watson-orchestrate.ibm.com/channels/overview</a></td>
+</tr>
+<tr>
+<td>Adicionando voz a um agente</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/voice/adding_voice_to_agent">https://developer.watson-orchestrate.ibm.com/voice/adding_voice_to_agent</a></td>
+</tr>
+<tr>
+<td>Configuração de voz</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/voice/managing_voice">https://developer.watson-orchestrate.ibm.com/voice/managing_voice</a></td>
+</tr>
+<tr>
+<td>Plug-ins</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/plugins/plugins">https://developer.watson-orchestrate.ibm.com/plugins/plugins</a></td>
+</tr>
+<tr>
+<td>Workspaces</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/workspaces/overview">https://developer.watson-orchestrate.ibm.com/workspaces/overview</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>Tutoriais e Guias</b></p>
+<table>
+<thead>
+<tr>
+<th>Tutorial</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seu primeiro agente (Hello World)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_1_hello_world">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_1_hello_world</a></td>
+</tr>
+<tr>
+<td>Agente Empower</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_2_arrows_internal_employees">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_2_arrows_internal_employees</a></td>
+</tr>
+<tr>
+<td>Suporte multilíngue</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_3_multi_language_support">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_3_multi_language_support</a></td>
+</tr>
+<tr>
+<td>Agente Healthcare Provider</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_4_healthcare_provider">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_4_healthcare_provider</a></td>
+</tr>
+<tr>
+<td>Usando watsonx Orchestrate + BeeAI Framework</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_beeai_framework">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_beeai_framework</a></td>
+</tr>
+<tr>
+<td>Usando watsonx Orchestrate + Langflow</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_langflow">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_langflow</a></td>
+</tr>
+<tr>
+<td>CI/CD: Parte 1</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-1">https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-1</a></td>
+</tr>
+<tr>
+<td>CI/CD: Parte 2</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-2">https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-2</a></td>
+</tr>
+<tr>
+<td>CI/CD: Parte 3</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-3">https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-3</a></td>
+</tr>
+<tr>
+<td>CI/CD: Parte 4</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-4">https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-4</a></td>
+</tr>
+<tr>
+<td>Guia de Performance (geral)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/performance/performance-guide-v2">https://developer.watson-orchestrate.ibm.com/tutorials/performance/performance-guide-v2</a></td>
+</tr>
+<tr>
+<td>Tutoriais avançados</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/advanced_tutorials">https://developer.watson-orchestrate.ibm.com/tutorials/advanced_tutorials</a></td>
+</tr>
+<tr>
+<td>Getting Started (IBM Developer)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.ibm.com/tutorials/getting-started-with-watsonx-orchestrate/">https://developer.ibm.com/tutorials/getting-started-with-watsonx-orchestrate/</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>Documentação oficial do produto</b></p>
+<table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Página de desenvolvedores do watsonx Orchestrate</td>
+<td style="overflow-wrap:anywhere;"><a href="https://www.ibm.com/products/watsonx-orchestrate/developers">https://www.ibm.com/products/watsonx-orchestrate/developers</a></td>
+</tr>
+<tr>
+<td>Construindo agentes com a ADK</td>
+<td style="overflow-wrap:anywhere;"><a href="https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=agents-building-using-adk">https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=agents-building-using-adk</a></td>
+</tr>
+<tr>
+<td>Release notes (SaaS)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=release-notes">https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=release-notes</a></td>
+</tr>
+<tr>
+<td>Release notes (On-premises)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=notes-release-premises">https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=notes-release-premises</a></td>
+</tr>
+</tbody>
+</table>
+<hr class="section-divider"/>
+<p><b>Novidades / "Coisas novas" (2026)</b></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Troubleshooting</td>
+<td style="overflow-wrap:anywhere;"><a href="https://developer.watson-orchestrate.ibm.com/release/troubleshooting">https://developer.watson-orchestrate.ibm.com/release/troubleshooting</a></td>
+</tr>
+<tr>
+<td><strong>Agentic Control Plane</strong> (anúncio, jun/2026)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://www.ibm.com/new/announcements/introducing-the-agentic-control-plane">https://www.ibm.com/new/announcements/introducing-the-agentic-control-plane</a></td>
+</tr>
+<tr>
+<td>What's new: comunidade (mar/2026)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://community.ibm.com/community/user/blogs/daiane-camila-bizari2/2026/04/02/whats-new-in-ibm-watsonx-orchestrate">https://community.ibm.com/community/user/blogs/daiane-camila-bizari2/2026/04/02/whats-new-in-ibm-watsonx-orchestrate</a></td>
+</tr>
+<tr>
+<td>"Orchestrate More, Worry Less" (mar/2026)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://community.ibm.com/community/user/blogs/alan-francis-cheeramvelil/2026/04/12/orchestrate-more-worry-less-whats-new-in-ibm-watso">https://community.ibm.com/community/user/blogs/alan-francis-cheeramvelil/2026/04/12/orchestrate-more-worry-less-whats-new-in-ibm-watso</a></td>
+</tr>
+<tr>
+<td>Newsletter técnica (jun/2026)</td>
+<td style="overflow-wrap:anywhere;"><a href="https://community.ibm.com/community/user/blogs/gustavo-villegas/2026/05/28/watsonx-orchestrate-news-a-touchpoint-june2026">https://community.ibm.com/community/user/blogs/gustavo-villegas/2026/05/28/watsonx-orchestrate-news-a-touchpoint-june2026</a></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout--note"><div>
+<p>Dica: consulte sempre a página <strong>What's new</strong> para ver a versão mais recente, já que a ADK é atualizada com frequência.</p>
+</div></div>
+
+  <div class="lab-nav">
+    <a href="lab6.html">← Lab 6: Versionamento e Deploy</a>
+    <a href="index.html" class="primary">Voltar ao início →</a>
+  </div>
+</main>
+
+<footer class="c-footer">
+  Nathalia Trazzi | Technical Solutions Architect & AI Engineer
+</footer>
+
+<script>
+(function(){
+  var MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  var SUN  = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  function applyTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    var icon = document.getElementById('themeIcon');
+    if (icon) icon.innerHTML = dark ? SUN : MOON;
+  }
+  var saved = localStorage.getItem('wxo-theme');
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var isDark = saved ? saved === 'dark' : prefersDark;
+  applyTheme(isDark);
+  document.addEventListener('DOMContentLoaded', function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var nowDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('wxo-theme', nowDark ? 'dark' : 'light');
+      var icon = document.getElementById('themeIcon');
+      if (icon) icon.innerHTML = nowDark ? SUN : MOON;
+    });
+  });
+})();
+</script>
+</body>
+</html>

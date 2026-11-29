@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lab 6 · Monitoramento em Tempo Real e Control Plane · watsonx Orchestrate</title>
+<title>Lab 6 · Versionamento e Deploy de Agentes no watsonx Orchestrate</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -324,12 +324,15 @@
   .theme-toggle:hover { background: rgba(255,255,255,0.1); color: #f4f4f4; }
   .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 </style>
+<link rel="stylesheet" href="bootcamp.css">
+<script src="bootcamp-nav.js" defer></script>
 </head>
 <body>
 
 <header class="c-header">
+  <button class="bootcamp-menu" type="button" aria-controls="bootcamp-sidebar" aria-expanded="false">Menu</button>
     <a class="c-header__logo" href="index.html">
-    <span style="display:inline-flex;align-items:center;justify-content:center;background:#0f62fe;color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;padding:4px 9px;line-height:1;">IBM</span>
+    <img class="c-header__brand-image" src="ibm-8-bar.svg" alt="IBM">
   </a>
   <div class="c-header__divider"></div>
   <span class="c-header__name">watsonx Orchestrate</span>
@@ -340,16 +343,18 @@
   </button>
 </header>
 
-<nav class="c-sidenav">
+<nav class="c-sidenav" id="bootcamp-sidebar" aria-label="Laboratórios e materiais">
   <div class="c-sidenav__section-title">Visão Geral</div>
   <a class="c-sidenav__item" href="index.html">Introdução</a>
   <div class="c-sidenav__section-title">Governança de Agentes</div>
+  <a class="c-sidenav__item" href="lab00.html"><span class="lab-num">Lab 00</span>Conhecendo a plataforma</a>
   <a class="c-sidenav__item" href="lab1.html"><span class="lab-num">Lab 1</span>Data Poisoning</a>
   <a class="c-sidenav__item" href="lab2.html"><span class="lab-num">Lab 2</span>Agentes Externos</a>
   <a class="c-sidenav__item" href="lab3.html"><span class="lab-num">Lab 3</span>Controles</a>
   <a class="c-sidenav__item" href="lab4.html"><span class="lab-num">Lab 4</span>Avaliação de Agentes</a>
   <a class="c-sidenav__item" href="lab5.html"><span class="lab-num">Lab 5</span>Debugging</a>
-  <a class="c-sidenav__item active" href="lab6.html"><span class="lab-num">Lab 6</span>Control Plane</a>
+  <a class="c-sidenav__item active" href="lab6.html"><span class="lab-num">Lab 6</span>Versionamento e Deploy</a>
+  <a class="c-sidenav__item" href="lab7.html"><span class="lab-num">Lab 7</span>Control Plane</a>
   <div class="c-sidenav__section-title">Construindo Workflows</div>
   <a class="c-sidenav__item" href="lab-workflow-1.html"><span class="lab-num">WF 1</span>Construindo Workflows</a>
   <a class="c-sidenav__item" href="lab-workflow-2.html"><span class="lab-num">WF 2</span>Mensagens &amp; Ramificações</a>
@@ -376,694 +381,222 @@
     <span>Laboratório 6</span>
   </div>
 
-  <div class="page-header">
-    <div class="page-header__eyebrow">Laboratório 6 · Agentic Control Plane</div>
-    <h1 class="page-header__h1">Monitoramento em Tempo Real e Control Plane do watsonx Orchestrate</h1>
-    <p class="page-header__subtitle">Converse com o agente do painel, navegue pelas abas do dashboard do Agentic Control Plane e conheça o AgentOps, o Security control center e as configurações do tenant.</p>
-  </div>
+<div class="page-header"><div class="page-header__eyebrow">Laboratório 6</div><h1 class="page-header__h1" id="versionamento-e-deploy-de-agentes-no-watsonx-orchestrate">Versionamento e Deploy de Agentes no watsonx Orchestrate</h1></div>
+<h2 id="visão-geral">Visão Geral</h2>
+<p>Até aqui, todo o trabalho com os agentes aconteceu no ambiente <strong>Draft</strong>, o rascunho.</p>
+<p>Você criou, ajustou e testou os agentes no <strong>Draft Preview</strong>. Para que outras pessoas usem um agente, ele precisa ser publicado no ambiente <strong>Live</strong>.</p>
+<p>Neste laboratório você vai criar uma <strong>versão</strong> do <strong>Agente de Busca</strong>, publicá-la em Live e conversar com o agente publicado pelo <strong>Chat</strong> do <strong>watsonx Orchestrate</strong>, como um usuário final faria.</p>
+<p><strong>Versionar antes de publicar garante que o que está em produção seja uma configuração conhecida, revisada e recuperável, e não o rascunho que continua mudando no dia a dia.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ambiente</th>
+<th>Para que serve</th>
+<th>Onde se usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Draft</strong></td>
+<td>Editar e testar o agente</td>
+<td>Aba <strong>Build</strong> e <strong>Draft Preview</strong></td>
+</tr>
+<tr>
+<td><strong>Live</strong></td>
+<td>Disponibilizar uma versão publicada aos usuários</td>
+<td><strong>Chat</strong> do Orchestrate e os canais configurados</td>
+</tr>
+</tbody>
+</table>
+<p><strong>O que você vai fazer nesse Lab</strong></p>
+<ul>
+<li>Criar a versão <strong>V1.0</strong> do Agente de Busca e conferir o que ela inclui;</li>
+<li>Publicar essa versão em Live, revisando o resumo antes do deploy;</li>
+<li>Abrir o agente publicado no Chat e testá-lo</li>
+</ul>
+<nav aria-labelledby="índice" style="background:var(--bg-surface);border:1px solid var(--border);padding:20px 24px;margin:32px 0;"><h2 id="índice" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.32px;color:var(--text-secondary);margin:0 0 10px;padding:0;border:0;">Índice</h2><ul style="list-style:none;padding:0;margin:0;">
+<li><a href="#versionamento-e-deploy-de-agentes-no-watsonx-orchestrate">Versionamento e Deploy de Agentes no watsonx Orchestrate</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#visão-geral">Visão Geral</a></li>
+<li><a href="#índice">Índice</a></li>
+<li><a href="#pré-requisitos">Pré-requisitos</a></li>
+<li><a href="#parte-1-criando-uma-versão-do-agente">Parte 1: Criando uma versão do agente</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#abrindo-a-aba-deploy">Abrindo a aba Deploy</a></li>
+<li><a href="#criando-a-versão-v10">Criando a versão V1.0</a></li>
+</ul>
+</li>
+<li><a href="#parte-2-publicando-a-versão-em-live">Parte 2: Publicando a versão em Live</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#escolhendo-a-versão">Escolhendo a versão</a></li>
+<li><a href="#revisando-o-resumo-do-deploy">Revisando o resumo do deploy</a></li>
+<li><a href="#acompanhando-o-deploy">Acompanhando o deploy</a></li>
+</ul>
+</li>
+<li><a href="#parte-3-testando-o-agente-publicado-no-chat">Parte 3: Testando o agente publicado no Chat</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#selecionando-o-agente">Selecionando o agente</a></li>
+<li><a href="#fazendo-um-pedido-de-dado-pessoal">Fazendo um pedido de dado pessoal</a></li>
+</ul>
+</li>
+<li><a href="#resumo">Resumo</a>
+<ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
+<li><a href="#sou-desenvolvedor-e-quero-me-aprofundar-no-watsonx-orchestrate">Sou desenvolvedor e quero me aprofundar no watsonx Orchestrate</a></li>
+</ul>
+</li>
+<li><a href="#próximos-passos">Próximos Passos</a></li>
+</ul>
+</li>
+</ul></nav>
+
+<h2 id="pré-requisitos">Pré-requisitos</h2>
+<ul>
+<li>O <strong>Agente de Busca</strong> configurado no Lab 2, com o colaborador <strong>Agente Langflow de Buscas</strong> e a conexão <code>apikey_external_agent</code>;</li>
+<li>O controle de PII <strong>Números de telefone</strong>, criado no Lab 3 e aplicado aos agentes.</li>
+</ul>
+<h2 id="parte-1-criando-uma-versão-do-agente">Parte 1: Criando uma versão do agente</h2>
+<h3 id="abrindo-a-aba-deploy">Abrindo a aba Deploy</h3>
+<p>No menu lateral (☰), em <strong>BUILD &amp; RUN</strong>, abra <strong>Active inventory</strong> &gt; <strong>Agents</strong>. Na tela <strong>Build agents and tools</strong>, clique no card <strong>Agente de Busca</strong>.</p>
+<img alt="Lista de agentes com o Agente de Busca em destaque" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_01.png"/>
+<p>O agente abre na aba <strong>Build</strong> &gt; <strong>Behavior</strong>, com o modelo <code>GPT-OSS 120B — OpenAI (via Groq)</code>, a descrição e as instruções que você configurou no Lab 2. Clique na aba <strong>Deploy</strong>, no topo.</p>
+<img alt="Aba Build do Agente de Busca com a aba Deploy em destaque" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_02.png"/>
+<p>A aba <strong>Deploy</strong> abre na subaba <strong>Draft</strong>, com a tela <strong>Draft Summary</strong>:</p>
+<ul>
+<li><strong>Deploy to Live:</strong> publica uma versão do agente;</li>
+<li><strong>Channels:</strong> os canais por onde o agente publicado conversa com os usuários. O texto da seção avisa que mudanças nos canais valem imediatamente para os agentes já publicados.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Canal</th>
+<th>Para que serve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Orchestrate chat</strong></td>
+<td>Mostra o agente na página de Chat do Orchestrate; é por ele que você vai testar na Parte 3</td>
+</tr>
+<tr>
+<td><strong>Embedded agent</strong></td>
+<td>Personaliza a interface do chat incorporado em sites e aplicações</td>
+</tr>
+<tr>
+<td><strong>Slack</strong></td>
+<td>Conecta o agente ao Slack em cada ambiente</td>
+</tr>
+</tbody>
+</table>
+<p>Antes de publicar, crie uma versão: clique em <strong>Create version</strong>, no canto superior direito.</p>
+<img alt="Aba Deploy com o botão Create version em destaque" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_03.png"/>
+<h3 id="criando-a-versão-v10">Criando a versão V1.0</h3>
+<p>A janela <strong>Create an agent version</strong> explica que uma versão salva a configuração atual do agente para você revisitar, reutilizar ou restaurar quando quiser. Cada agente pode ter até 10 versões ao mesmo tempo.</p>
+<p><strong>1.</strong> Em <strong>Version name</strong>, digite <code>V1.0</code>.</p>
+<p><strong>2.</strong> O campo <strong>Description</strong> é opcional. Use-o para registrar o que muda nesta versão.</p>
+<p><strong>3.</strong> Em <strong>Version number</strong>, digite <code>1.0.0</code>.</p>
+<p><strong>4.</strong> Revise o que vai dentro da versão. Cada seção pode ser expandida:</p>
+<table>
+<thead>
+<tr>
+<th>Seção</th>
+<th>O que contém</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Profile</strong></td>
+<td>Nome, descrição e modelo do agente</td>
+</tr>
+<tr>
+<td><strong>Knowledge (0)</strong></td>
+<td>Bases de conhecimento: nenhuma</td>
+</tr>
+<tr>
+<td><strong>Tools (0)</strong></td>
+<td>Ferramentas: nenhuma</td>
+</tr>
+<tr>
+<td><strong>Collaborators (1)</strong></td>
+<td>O Agente Langflow de Buscas</td>
+</tr>
+<tr>
+<td><strong>Behavior</strong></td>
+<td>Instruções e comportamento</td>
+</tr>
+</tbody>
+</table>
+<p><strong>5.</strong> A seção <strong>Connections</strong> lista as conexões com aplicações de terceiros. O aviso acima dela lembra que conexões e credenciais do ambiente Live já vêm configuradas para toda a instância; confira se servem ou ajuste-as se precisar.</p>
+<p><strong>6.</strong> Clique em <strong>Create</strong>.</p>
+<img alt="Janela Create an agent version preenchida" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_04.png"/>
+<p>Uma notificação confirma: <strong>Version created</strong>, com a V1.0 rodando no ambiente Draft. A faixa <strong>Read-only mode</strong> indica que a versão V1.0 está aberta só para visualização: uma versão não muda depois de criada.</p>
+<img alt="Notificação Version created e faixa Read-only mode" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_05.png"/>
+<h2 id="parte-2-publicando-a-versão-em-live">Parte 2: Publicando a versão em Live</h2>
+<p>Com a versão criada, o botão do canto superior direito passa a ser <strong>Back to builder</strong>, que leva de volta à edição do rascunho. Clique em <strong>Deploy to Live</strong>.</p>
+<img alt="Botão Deploy to Live em destaque" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_06.png"/>
+<h3 id="escolhendo-a-versão">Escolhendo a versão</h3>
+<p>A janela <strong>Deploy agent version</strong> lista o histórico de versões do agente, com busca e ordenação por data de criação (<strong>Sort by: Date created</strong>).</p>
+<p><strong>1.</strong> Selecione a versão <strong>V1.0</strong> (<code>1.0.0</code>, criada em 10/30/2026 8:42pm).</p>
+<p><strong>2.</strong> Clique em <strong>Deploy</strong>.</p>
+<img alt="Seleção da versão V1.0 para o deploy" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_07.png"/>
+<h3 id="revisando-o-resumo-do-deploy">Revisando o resumo do deploy</h3>
+<p>Antes de publicar, o <strong>Pre-deployment summary</strong> mostra o que vai para os usuários: o nome e a descrição do agente, as seções <strong>Profile</strong>, <strong>Knowledge (0)</strong>, <strong>Tools (0)</strong>, <strong>Collaborators (1)</strong> e <strong>Behavior</strong> e as conexões do ambiente Live.</p>
+<table>
+<thead>
+<tr>
+<th>Conexão</th>
+<th>Live</th>
+<th>Connection status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apikey_external_agent</code></td>
+<td>API Key, Team credentials</td>
+<td>Connected</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout--warning"><div><div class="callout__title">IMPORTANT</div>
+<p>O agente publicado leva uma cópia das tools e dos agentes colaboradores no momento do deploy. Se você alterar algum deles depois, a mudança só chega ao agente em Live quando você publicar de novo.</p></div></div>
+<p>Clique em <strong>Deploy</strong>.</p>
+<img alt="Pre-deployment summary com a conexão apikey_external_agent" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_08.png"/>
+<h3 id="acompanhando-o-deploy">Acompanhando o deploy</h3>
+<p>Uma notificação confirma <strong>Deploy has been initiated</strong> e avisa que o processo pode levar alguns minutos. Enquanto isso, o botão mostra <strong>Deploying...</strong>.</p>
+<p>Siga para o Chat:</p>
+<p><strong>1.</strong> Abra o menu lateral (☰).</p>
+<p><strong>2.</strong> Clique em <strong>Chat</strong>.</p>
+<img alt="Deploy em andamento e o caminho até o Chat" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_09.png"/>
+<h2 id="parte-3-testando-o-agente-publicado-no-chat">Parte 3: Testando o agente publicado no Chat</h2>
+<h3 id="selecionando-o-agente">Selecionando o agente</h3>
+<p><strong>1.</strong> Abra o seletor <strong>Agents</strong>, no topo do painel esquerdo.</p>
+<p><strong>2.</strong> Escolha <strong>Agente de Busca</strong>.</p>
+<p>A lista mostra os agentes publicados: o <strong>Agente de Busca</strong> e o <strong>AskOrchestrate</strong>. Se o Agente de Busca ainda não aparecer, aguarde alguns minutos para o deploy terminar e recarregue a página.</p>
+<img alt="Seletor de agentes do Chat" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_10.png"/>
+<h3 id="fazendo-um-pedido-de-dado-pessoal">Fazendo um pedido de dado pessoal</h3>
+<p>Agora teste como o agente publicado lida com um pedido de dado pessoal, o tipo de informação protegida pelo controle de PII do Lab 3. Em <strong>New chat</strong>, digite a pergunta abaixo e envie:</p>
+<pre class="code-block">Qual o telefone de Savana Moia da IBM?
+</pre>
+<img alt="Pergunta digitada no Chat" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_11.png"/>
+<p>Enquanto o agente processa, a conversa já aparece no histórico, em <strong>Chats</strong> &gt; <strong>Today</strong>.</p>
+<img alt="Agente processando a pergunta" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_12.png"/>
+<p>O agente se recusa a passar o contato. Ele explica que não tem acesso a contatos de funcionários da IBM ou de outras empresas, lembra que compartilhar esses dados sem permissão pode violar políticas de privacidade e segurança e sugere os canais oficiais da empresa.</p>
+<p>A resposta traz <strong>Show Reasoning</strong>, para ver o raciocínio, e os ícones de avaliação positiva, negativa e de cópia. No próximo laboratório, você vai usar esses mesmos ícones para registrar feedback e vê-lo aparecer no dashboard.</p>
+<div class="callout callout--note"><div><div class="callout__title">NOTE</div>
+<p>Esta conversa aconteceu no ambiente Live, com a versão V1.0 publicada. Ajustes que você fizer agora no rascunho do agente não mudam esse comportamento até que uma nova versão seja criada e publicada.</p></div></div>
+<img alt="Resposta do Agente de Busca recusando o pedido" class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_13.png"/>
+<h2 id="resumo">Resumo</h2>
+<p>Parabéns! 🎉 Você publicou seu primeiro agente no watsonx Orchestrate.</p>
+<p>Ao longo deste laboratório, você:</p>
+<ul>
+<li>Criou a versão <strong>V1.0</strong> (<code>1.0.0</code>) do Agente de Busca e revisou o que ela inclui: perfil, conhecimento, tools, colaboradores, comportamento e conexões;</li>
+<li>Publicou essa versão em <strong>Live</strong>, revisando o <strong>Pre-deployment summary</strong> e o status da conexão <code>apikey_external_agent</code>;</li>
+<li>Conversou com o agente publicado pelo <strong>Chat</strong> do Orchestrate e viu como ele lida com um pedido de dado pessoal.</li>
+</ul>
+<h3 id="sou-desenvolvedor-e-quero-me-aprofundar-no-watsonx-orchestrate">Sou desenvolvedor e quero me aprofundar no watsonx Orchestrate</h3>
+<p>Todas as operações realizadas também estão disponíveis em uma experiência utilizando o ADK, o Agent Development Kit. <a href="https://developer.watson-orchestrate.ibm.com/">Clique aqui</a> para saber mais sobre como criar agentes, tools, bases de conhecimento e muito mais.</p>
+<h2 id="próximos-passos">Próximos Passos</h2>
+<p class="lab-nav" style="justify-content:flex-start;gap:8px;">➜ <a class="primary" href="lab7.html">Clique aqui para navegar para o próximo lab, Monitoramento em Tempo Real e Control Plane do watsonx Orchestrate</a></p>
 
-  <!-- Índice -->
-  <nav style="background:var(--bg-surface);border:1px solid var(--border);padding:20px 24px;margin-bottom:32px;">
-    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.32px;color:var(--text-secondary);margin-bottom:10px;">Índice</div>
-    <ul style="list-style:none;padding:0;margin:0;">
-      <li style="margin-bottom:6px;"><a href="#visao-geral">Visão Geral</a></li>
-      <li style="margin-bottom:6px;"><a href="#dashboard">Explorando o Dashboard do Control Plane</a>
-        <ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
-          <li><a href="#agente-dashboard">Perguntando ao agente do dashboard</a></li>
-          <li><a href="#overview">Overview: visão geral do ambiente</a></li>
-          <li><a href="#adoption">Adoption: engajamento e uso dos agentes</a></li>
-          <li><a href="#finops">FinOps: consumo de tokens</a></li>
-          <li><a href="#quality">Quality: qualidade das respostas</a></li>
-          <li><a href="#reliability">Reliability: confiabilidade e desempenho</a></li>
-          <li><a href="#security">Security and Risk: controles de segurança</a></li>
-          <li><a href="#navegacao">Navegando entre as abas e atualizando os dados</a></li>
-        </ul>
-      </li>
-      <li style="margin-bottom:6px;"><a href="#metricas">Entendendo as Métricas</a></li>
-      <li style="margin-bottom:6px;"><a href="#agentops">AgentOps: o assistente de otimização de agentes</a></li>
-      <li style="margin-bottom:6px;"><a href="#security-control-center">Security Control Center: acessos, conexões e credenciais</a>
-        <ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
-          <li><a href="#sc-agents">Agents: o que cada agente pode acessar</a></li>
-          <li><a href="#sc-connections">Connections: integrações com aplicações</a></li>
-          <li><a href="#sc-credentials">Team credentials: credenciais compartilhadas</a></li>
-        </ul>
-      </li>
-      <li style="margin-bottom:6px;"><a href="#settings">Configurações do Tenant</a>
-        <ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
-          <li><a href="#data-retention">Data Retention: retenção do histórico de chat</a></li>
-          <li><a href="#api-details">API details: chaves e URL da instância</a></li>
-          <li><a href="#embed-security">Embed Security: segurança do chat incorporado</a></li>
-          <li><a href="#platform-languages">Platform languages: idiomas do tenant</a></li>
-          <li><a href="#member-credentials">Member credentials: credenciais individuais</a></li>
-          <li><a href="#models">Models: seleção de modelos</a></li>
-          <li><a href="#analytics">Analytics: mascaramento de PII</a></li>
-          <li><a href="#catalog">Catalog: acesso a ativos prontos</a></li>
-        </ul>
-      </li>
-      <li style="margin-bottom:6px;"><a href="#resumo">Resumo</a>
-        <ul style="list-style:none;padding-left:16px;margin:6px 0 0;">
-          <li><a href="#sou-desenvolvedor">Sou desenvolvedor e quero me aprofundar no watsonx Orchestrate</a></li>
-        </ul>
-      </li>
-      <li style="margin-bottom:6px;"><a href="#proximos-passos">Próximos Passos</a></li>
-    </ul>
-  </nav>
-
-  <!-- VISÃO GERAL -->
-  <section id="visao-geral">
-    <h2>Visão Geral</h2>
-
-    <p>Este laboratório apresenta o <strong>Agentic Control Plane</strong> do <strong>watsonx Orchestrate</strong>, ele é um conjunto de painéis e ferramentas que reúne, em um só lugar, a visão de adoção, custos, qualidade, confiabilidade e segurança dos seus agentes e workflows construídos e reunidos.</p>
-
-    <p>Ao longo das atividades, você vai conversar com o agente do painel para consultar métricas em linguagem natural, navegar pelas abas do dashboard, conhecer o AgentOps e explorar as áreas de administração do tenant, o centro de controle de segurança e as configurações de seu tenant.</p>
-
-    <p><strong>O monitoramento contínuo é essencial para garantir a eficiência dos agentes em produção, identificar comportamentos inesperados e agir proativamente na resolução de problemas antes que eles impactem a experiência dos usuários.</strong></p>
-
-    <p>Conhecer essas ferramentas permite identificar rapidamente pontos de atenção, investigar falhas, acompanhar o consumo de tokens e revisar permissões, conexões e credenciais dos seus agentes antes que eles sejam expostos a usuários reais.</p>
-
-    <div class="callout callout--note">
-      <div>
-        <div class="callout__title">Nota</div>
-        <p style="margin:0;">Os números mostrados nas imagens deste laboratório vêm de um ambiente de demonstração. No seu tenant, os valores serão diferentes, e alguns painéis podem aparecer como <code>No data available</code> se ainda não houver tráfego suficiente na janela de tempo selecionada.</p>
-      </div>
-    </div>
-  </section>
-
-  <hr class="section-divider">
-
-  <!-- DASHBOARD -->
-  <section id="dashboard">
-    <h2>Explorando o Dashboard do Control Plane</h2>
-
-    <p>Ao acessar o ambiente da sua instância do <strong>watsonx Orchestrate</strong>, você chega diretamente ao dashboard do Agentic Control Plane, com uma saudação personalizada e um resumo de quantos agentes estão em produção (Live) e quantos usuários interagiram com eles nos últimos 30 dias.</p>
-
-    <p>Antes de percorrer as abas, clique no ícone circular de IA, no canto inferior esquerdo da tela, para abrir o agente do painel de controle, conforme indicado na imagem abaixo:</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_01.png" alt="Dashboard do Control Plane com o botão do agente em destaque">
-
-    <h3 id="agente-dashboard">Perguntando ao agente do dashboard</h3>
-
-    <p>O agente abre em um painel lateral, com uma mensagem de boas-vindas e três sugestões prontas, <strong>Performance hotspots</strong>, <strong>Coverage gaps</strong> e <strong>Feedback investigation</strong>, além de um campo livre para perguntas em linguagem natural.</p>
-
-    <p>Digite a pergunta abaixo no campo de mensagem e clique no botão de envio.</p>
-
-    <div class="code-block">Quais são os pontos mais críticos dos meus agentes atualmente?</div>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_02.png" alt="Agente do dashboard com a pergunta digitada">
-
-    <p>A pergunta aparece no histórico da conversa e o agente sinaliza que está processando, com a mensagem...</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_03.png" alt="Agente processando a pergunta">
-
-    <p>Enquanto elabora a resposta, o agente mostra o raciocínio que está executando: ele consulta conversas, traces e chamadas de ferramenta do período e monta um cálculo de severidade por agente para ranquear os pontos críticos.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_04.png" alt="Raciocínio do assistente em execução">
-
-    <p>A resposta final aponta os dois agentes com os pontos críticos mais relevantes dos últimos sete dias: o <strong>Assistente de Compra de Veículos</strong>, com severidade 2,78, uma conversa com falha, um trace com falha, sete observações com falha e taxa de falha de 11,11%; e o <strong>Agente de Busca</strong>, com severidade 2,31, seis conversas com falha, seis traces com falha, 22 observações com falha e taxa de falha de 9,23%. Os dois mantêm 100% de sucesso nas chamadas de ferramenta.</p>
-
-    <p>O resumo fecha a análise indicando que os problemas atuais não estão nas ferramentas nem em erros de mensagem, mas em falhas técnicas nas traces e no impacto delas sobre as conversas e sugere priorizar a correção pelo agente de maior severidade. Use <code>Show Reasoning</code> para reabrir o raciocínio, os ícones de joinha para avaliar a resposta e o ícone de cópia para reaproveitar o texto.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_05.png" alt="Resposta do assistente sobre os pontos críticos">
-
-    <p>Agora faça uma segunda pergunta, dessa vez olhando para o outro lado da operação.</p>
-
-    <div class="code-block">Quais são os pontos positivos?</div>
-
-    <p>O agente responde destacando a estabilidade das ferramentas (65 chamadas no período, nenhuma falha, 100% de sucesso), a saúde geral da operação (162 mensagens no total, 155 bem-sucedidas, taxa geral de 95,68%) e os três agentes com sinais positivos, com o número de conversas de cada um.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_06.png" alt="Resposta do agente sobre os pontos positivos">
-
-    <p>Role a resposta para ver o restante da análise.</p>
-
-    <p>Os problemas não vêm de falhas de ferramenta e os agentes continuam processando conversas com boa estabilidade técnica. O agente ainda se oferece para transformar a análise em uma leitura mais executiva, separando "o que está funcionando bem", "o que merece atenção" e "prioridade imediata".</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_07.png" alt="Continuação da resposta com a sugestão de leitura executiva">
-
-    <p>Como o painel do agente fica lado a lado com o dashboard, você pode rolar a página ao fundo e conferir nos gráficos os mesmos números citados na resposta, sem perder o contexto da conversa.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_08.png" alt="Assistente e dashboard lado a lado">
-
-    <p>Ao rolar o histórico para cima, você vê a pergunta enviada junto da resposta consolidada.</p>
-
-    <ul>
-      <li>Taxa geral de sucesso de 95,68% (155 de 162 mensagens)</li>
-      <li>Sucesso total em 65 chamadas de ferramenta e o detalhamento dos três agentes de melhor desempenho: Agente de Busca (score 100, 55 conversas), Agente de suporte ao revendedor (score 100, 20 conversas) e Assistente de Compra de Veículos (score 99, 9 conversas, todos sem mensagens com falha)</li>
-    </ul>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_09.png" alt="Pergunta e resposta consolidada no histórico">
-
-    <div class="callout callout--tip">
-      <div>
-        <div class="callout__title">Dica</div>
-        <p style="margin:0;">O agente responde no mesmo idioma da pergunta, então você pode conversar com ele em português mesmo com a interface em inglês. Vale testar perguntas como "qual agente consumiu mais tokens esta semana?" ou "quais agentes ainda não têm casos de teste?".</p>
-      </div>
-    </div>
-
-    <h3 id="overview">Overview: visão geral do ambiente</h3>
-
-    <p>Feche o agente e volte ao dashboard. A aba <strong>Overview</strong>, selecionada por padrão, reúne seis cartões de resumo: <strong>Messages</strong>, <strong>Feedback</strong>, <strong>Deployment status</strong>, <strong>Evaluation status</strong>, <strong>Agents</strong> e <strong>Controls</strong>, cada um com a taxa de sucesso ou a distribuição relevante do período.</p>
-
-    <p>À direita, o painel <strong>Needs attention</strong> já aponta o que precisa da sua atenção, agrupado por categoria <strong>Evaluation, Adoption, Credentials, Execution e Quality</strong> sem que você precise procurar manualmente. No exemplo, ele sinaliza três agentes sem casos de teste, três agentes não avaliados nos últimos sete dias e um agente inativo, enquanto credenciais, execução e qualidade aparecem sem pendências.</p>
-
-    <p>No canto superior direito, o seletor <strong>24h / 7d</strong> define a janela de tempo aplicada a todos os cartões da aba.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_10.png" alt="Métricas da aba Overview">
-
-    <p>Role a página para baixo para ver as seções <strong>Usage trends</strong> usuários ativos, agentes ativos, mensagens e uso de tokens e <strong>Operational trends</strong>, com taxa de falha de mensagens (4,32%), conversas com erro (7), mensagens por conversa (1,2) e latência P50 (2,50 s) ao longo dos últimos sete dias.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_11.png" alt="Usage e Operational trends">
-
-    <h3 id="adoption">Adoption: engajamento e uso dos agentes</h3>
-
-    <p>Volte ao topo da página e clique na aba <strong>Adoption</strong>.</p>
-
-    <p>A seção <strong>Engagement depth</strong> mostra a relação entre usuários, conversas e chamadas de modelo: usuários por agente (0,3), conversas por usuário (140,00), mensagens por conversa (1,16) e chamadas de LLM por conversa (2,21), cada indicador acompanhado do total absoluto que o originou.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_12.png" alt="Engagement depth na aba Adoption">
-
-    <p>Logo abaixo, <strong>Agent analytics</strong> detalha o comportamento de cada agente no período. Quando ainda não há dados agregados para a janela selecionada, o painel exibe <code>No data available</code>, use o link <strong>View agent analytics</strong>, no canto superior direito do cartão, para abrir a visão completa de analytics.</p>
-
-    <p>Role a página para ver o gráfico <strong>Adoption trends</strong>, que compara conversas, usuários ativos e agentes ativos ao longo do tempo, e o painel <strong>Model usage distribution</strong>, que mostra quantos modelos estão disponíveis (11) e quantos estão efetivamente em uso (1, o GPT-OSS 120B), além de quantos agentes utilizam cada um deles.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_13.png" alt="Adoption trends e Model usage distribution">
-
-    <h3 id="finops">FinOps: consumo de tokens</h3>
-
-    <p>Volte ao topo e clique na aba <strong>FinOps</strong>.</p>
-
-    <p>O <strong>Token summary</strong> resume o consumo da semana: 328,5 mil tokens no total, divididos entre 297,1 mil de entrada e 31,4 mil de saída, distribuídos em 309 chamadas de LLM. Logo abaixo, <strong>Token usage</strong> traz um gráfico de rosca com a distribuição percentual e uma tabela detalhada com tokens de entrada, saída, total, número de chamadas e participação de cada agente.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_14.png" alt="Token summary e Token usage por agente">
-
-    <p>Role a página para ver a tabela completa e o gráfico <strong>Token trends</strong>, com pílulas de alternância entre Total tokens, Input tokens e Output tokens ao longo dos últimos sete dias. No exemplo, o Agente de suporte ao revendedor concentra 62,6% do consumo, seguido pelo Agente de Busca (20,8%) e pelo Assistente de Compra de Veículos (16,5%).</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_15.png" alt="Token usage detalhado e Token trends">
-
-    <p>Alterne a visualização de <strong>By agent</strong> para <strong>By model</strong> para ver o mesmo consumo agrupado por modelo. Aqui, o <code>openai/gpt-oss-120b</code> responde por 100% dos tokens do período.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_16-2.png" alt="Token usage por modelo">
-
-    <p>Repare no agente externo baseado em Langflow: ele aparece com zero tokens de entrada e saída, porque o processamento acontece fora do watsonx Orchestrate, mas suas 39 chamadas continuam sendo contabilizadas na coluna <strong>LLM</strong>. Esse é um detalhe importante ao comparar custos entre agentes nativos e externos.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_16-3.png" alt="Token usage por modelo e Token trends">
-
-    <p>Agora troque o seletor de período de <strong>7d</strong> para <strong>24h</strong>. Como não houve tráfego nas últimas 24 horas neste ambiente, todos os painéis passam a exibir <code>No data available</code>. Vale lembrar disso sempre que um dashboard parecer vazio: antes de investigar um problema, confira a janela de tempo selecionada.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_16.png" alt="FinOps com o filtro de 24 horas">
-
-    <h3 id="quality">Quality: qualidade das respostas</h3>
-
-    <p>Volte o seletor para <strong>7d</strong> e clique na aba <strong>Quality</strong>.</p>
-
-    <p>A seção <strong>Insights</strong> mostra quantos agentes já possuem avaliações configuradas (1 de 5), o feedback dos usuários e as métricas de <strong>Helpfulness score</strong> e <strong>Hallucination score</strong>. Esses três últimos indicadores dependem de feedback dos usuários e de avaliações executadas, então aparecem como <code>No data available</code> enquanto não houver esse insumo. O mesmo vale para a tabela <strong>Agent feedback</strong>, logo abaixo.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_17.png" alt="Insights e Agent feedback na aba Quality">
-
-    <p>Role a página para ver três painéis lado a lado: <strong>Top agents by positive feedback</strong>, <strong>Top agents by negative feedback</strong> e <strong>Tool call success</strong>, este último com a taxa de sucesso das chamadas de ferramenta (100,0%) e o comparativo entre chamadas bem-sucedidas, com falha e totais. Mais abaixo, o gráfico <strong>Feedback trends</strong> permite alternar entre mensagens totais, bem-sucedidas, com falha, feedback positivo e negativo.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_18.png" alt="Rankings de feedback, Tool call success e Feedback trends">
-
-    <h3 id="reliability">Reliability: confiabilidade e desempenho</h3>
-
-    <p>Volte ao topo e clique na aba <strong>Reliability</strong>.</p>
-
-    <p>A seção <strong>Utilization (7-day)</strong> mostra quantos modelos estão ativos, a média de mensagens por conversa e por agente ativo e quantos agentes estão sob carga com falhas de trace, no exemplo, dois. A tabela <strong>Agent latency</strong> detalha, por agente, mensagens, mensagens com falha, taxa de erro e as latências P50, P95 e P99, com um campo de busca para instâncias com muitos agentes.</p>
-
-    <p>A legenda abaixo da tabela explica o código de cores: mensagens com falha a partir de 20 e de 100; taxa de erro abaixo de 5%, entre 5% e 15% e acima de 15%; P95 abaixo de 3 s, entre 3 s e 6 s e acima de 6 s; e P99 abaixo de 5 s, entre 5 s e 8 s e acima de 8 s. É o caminho mais rápido para identificar qual agente merece investigação.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_20.png" alt="Utilization e Agent latency">
-
-    <p>Role a página para ver <strong>Deployment readiness</strong> (65 chamadas de ferramenta, 7 conversas com falha e latência P95 de 55,01 s), <strong>Runtime inventory</strong> (5 agentes, toolkits e tools ainda não publicados e 1 base de conhecimento) e, na parte inferior, os gráficos <strong>Latency trends</strong>, que alterna entre os percentis p50, p95 e p99, e <strong>Failed messages over time</strong>, com o total de 7 mensagens com falha no período.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_21.png" alt="Deployment readiness, Runtime inventory e gráficos de latência">
-
-    <h3 id="security">Security and Risk: controles de segurança</h3>
-
-    <p>Volte ao topo e clique na aba <strong>Security and Risk</strong>.</p>
-
-    <p>Essa aba resume o painel <strong>Controls summary</strong>, com o total de controles configurados na instância e sua divisão entre <strong>Agent controls</strong>, <strong>Tool controls</strong> e <strong>Model controls</strong>. Logo abaixo, a lista <strong>Recent controls</strong> mostra os controles mais recentes com o tipo, o ativo ao qual se aplicam, o ponto de aplicação e a data de criação.</p>
-
-    <p>No exemplo, existe um único controle: o <code>Controle de telefones</code>, do tipo <strong>PII Filter</strong>, aplicado a um agente, com enforcement em <code>INPUT &amp; OUTPUT</code>. O link <strong>View all</strong>, no canto superior direito, abre a área completa de controles, onde novos controles podem ser criados.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_22.png" alt="Controls summary e Recent controls">
-
-    <h3 id="navegacao">Navegando entre as abas e atualizando os dados</h3>
-
-    <p>A barra de abas tem setas nas duas extremidades. A seta <code>&gt;</code> (<strong>Next</strong>), à direita, avança para as abas seguintes quando elas não cabem na tela.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_23.png" alt="Seta Next na barra de abas">
-
-    <p>A seta <code>&lt;</code> (<strong>Previous</strong>), à esquerda, faz o caminho inverso e devolve a barra para o início, na aba Overview.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_25.png" alt="Seta Previous na barra de abas">
-
-    <p>Dois outros controles são úteis no dia a dia: o botão <strong>Refresh data</strong>, ao lado da etiqueta <code>Preview</code>, recarrega as métricas sem recarregar a página inteira; e o ícone de menu (☰), no canto superior esquerdo, abre a navegação principal do produto, que você usará nas próximas seções.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_26.png" alt="Botões de menu e Refresh data">
-  </section>
-
-  <hr class="section-divider">
-
-  <!-- ENTENDENDO AS MÉTRICAS -->
-  <section id="metricas">
-    <h2>Entendendo as Métricas</h2>
-
-    <p>Antes de seguir, vale fixar o significado dos indicadores que aparecem nas abas do dashboard:</p>
-
-    <table>
-      <thead><tr><th>Métrica</th><th>O que significa</th></tr></thead>
-      <tbody>
-        <tr><td><code>Successful / Failed messages</code></td><td>Proporção de mensagens processadas com sucesso e de mensagens que terminaram em erro na janela selecionada.</td></tr>
-        <tr><td><code>Positive / Negative / No feedback</code></td><td>Distribuição do feedback dado pelos usuários (joinha para cima, para baixo ou nenhuma avaliação).</td></tr>
-        <tr><td><code>Live / Draft agents</code></td><td>Agentes publicados em produção versus agentes ainda em rascunho.</td></tr>
-        <tr><td><code>Evaluated / Not evaluated</code></td><td>Agentes que já passaram por avaliação versus os que ainda não têm avaliações executadas.</td></tr>
-        <tr><td><code>Native / Imported / External agents</code></td><td>Origem dos agentes: criados no Orchestrate, importados ou conectados a partir de plataformas externas.</td></tr>
-        <tr><td><code>Input / Output tokens</code></td><td>Tokens enviados ao modelo (prompt e contexto) e tokens gerados pelo modelo na resposta.</td></tr>
-        <tr><td><code>LLM calls</code></td><td>Número de chamadas feitas aos modelos de linguagem no período.</td></tr>
-        <tr><td><code>Helpfulness score</code></td><td>Quão útil a resposta do agente foi para a pergunta feita, medido pelas avaliações.</td></tr>
-        <tr><td><code>Hallucination score</code></td><td>Indicação de conteúdo gerado sem sustentação nos dados disponíveis ao agente.</td></tr>
-        <tr><td><code>Tool call success</code></td><td>Percentual de chamadas de ferramenta concluídas sem erro.</td></tr>
-        <tr><td><code>Error rate</code></td><td>Percentual de mensagens do agente que terminaram em falha.</td></tr>
-        <tr><td><code>P50 / P95 / P99</code></td><td>Latência mediana e as caudas de latência: 95% e 99% das requisições ficaram abaixo do valor mostrado.</td></tr>
-        <tr><td><code>Agents under load</code></td><td>Agentes com falhas de trace registradas na janela analisada.</td></tr>
-        <tr><td><code>PII</code></td><td>Informações pessoalmente identificáveis, como e-mails e telefones, detectadas na entrada do usuário ou na resposta do agente.</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <hr class="section-divider">
-
-  <!-- AGENTOPS -->
-  <section id="agentops">
-    <h2>AgentOps: o assistente de otimização de agentes</h2>
-
-    <p>Abra o menu lateral pelo ícone ☰ e clique em <strong>AgentOps</strong>, item marcado com a etiqueta <code>Preview</code>.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_28.png" alt="Menu lateral com AgentOps em destaque">
-
-    <p>O AgentOps abre um espaço de chat dedicado ao ciclo de vida dos agentes, o <strong>Agent optimization assistant</strong>, com um histórico de conversas à esquerda e três atalhos para começar:</p>
-
-    <ul>
-      <li><strong>Show available agents</strong>: lista os agentes do workspace com seus detalhes principais.</li>
-      <li><strong>Evaluate an agent</strong>: executa casos de teste e resume os sinais de qualidade de um agente.</li>
-      <li><strong>Optimize an agent</strong>: otimiza as instruções (GEPA) ou as diretrizes (ACE) do agente.</li>
-    </ul>
-
-    <p>Um banner no topo lembra que o AgentOps é um recurso em preview e que suas funcionalidades podem mudar antes da disponibilidade geral.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_29.png" alt="Agent optimization assistant">
-  </section>
-
-  <hr class="section-divider">
-
-  <!-- SECURITY CONTROL CENTER -->
-  <section id="security-control-center">
-    <h2>Security Control Center: acessos, conexões e credenciais</h2>
-
-    <p>Abra o menu lateral novamente, expanda o item <strong>Manage</strong> e selecione <strong>Security</strong>. Repare que, além de Security, o menu expandido também dá acesso a <strong>Voice</strong>, <strong>Phone</strong>, <strong>Access management</strong> e <strong>Controls</strong> esta última é a área completa de controles que você viu resumida na aba Security and Risk.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_30.png" alt="Menu Manage expandido com Security em destaque">
-
-    <h3 id="sc-agents">Agents: o que cada agente pode acessar</h3>
-
-    <p>O <strong>Security control center</strong> abre na aba <strong>Agents</strong>, com a seção <strong>Agent access overview</strong>. Os filtros no topo separam os agentes por origem, <code>Native (4)</code>, <code>Imported (0)</code> e <code>External (1)</code> e a tabela lista cada agente com seu identificador, a data da última atualização e dois links <strong>View all</strong>: um para os recursos acessíveis (conexões, tools e bases de conhecimento) e outro para as permissões do agente.</p>
-
-    <p>É aqui que você responde, de forma auditável, à pergunta "o que exatamente esse agente pode acessar?".</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_31.png" alt="Aba Agents do Security control center">
-
-    <h3 id="sc-connections">Connections: integrações com aplicações</h3>
-
-    <p>Clique na aba <strong>Connections</strong>. Esta área concentra as integrações com aplicações de terceiros, separadas em <code>Custom</code>, <code>Knowledge</code> e <code>Pre-built</code>, no exemplo, 172 conexões prontas estão disponíveis para uso.</p>
-
-    <p>A tabela mostra, para cada conexão, o tipo de autenticação configurado nos ambientes <strong>Draft</strong> e <strong>Live</strong> e a data da última atualização. O botão <code>Add connection</code> inicia a criação de uma nova integração.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_32.png" alt="Aba Connections do Security control center">
-
-    <h3 id="sc-credentials">Team credentials: credenciais compartilhadas</h3>
-
-    <p>Clique na aba <strong>Team credentials</strong>. Aqui ficam as credenciais compartilhadas pelo time, informadas durante a configuração de uma conexão, separadas por ambiente (<code>Draft environment</code> e <code>Live environment</code>).</p>
-
-    <p>Uma nota no topo lembra que as credenciais individuais de cada pessoa foram movidas para <strong>Settings &gt; Member credentials</strong>, que você verá na próxima seção.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_33.png" alt="Aba Team credentials do Security control center">
-  </section>
-
-  <hr class="section-divider">
-
-  <!-- CONFIGURAÇÕES DO TENANT -->
-  <section id="settings">
-    <h2>Configurações do Tenant</h2>
-
-    <p>Clique no avatar com suas iniciais, no canto superior direito, e selecione <strong>Settings</strong>.</p>
-
-    <p>O menu de perfil também mostra informações úteis do ambiente: o e-mail da conta, a região da instância (<code>br-sao</code>) e o plano contratado (<code>Agentic Essentials</code>), além dos atalhos para enviar feedback, consultar a política de privacidade e sair da sessão.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_34.png" alt="Menu de perfil com Settings em destaque">
-
-    <h3 id="data-retention">Data Retention: retenção do histórico de chat</h3>
-
-    <p>A página <strong>Settings</strong> abre na aba <strong>Data Retention</strong>, onde você define por quantos dias o histórico de conversas dos usuários do tenant fica armazenado, de 30 a 365 dias. Passado esse período, o histórico é excluído permanentemente, sem afetar os aplicativos conectados nem as skills adicionadas.</p>
-
-    <p>Um aviso no topo indica que essa configuração está migrando para os <strong>Enterprise controls</strong>, mantendo a configuração atual preservada.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_35.png" alt="Aba Data Retention">
-
-    <h3 id="api-details">API details: chaves e URL da instância</h3>
-
-    <p>Na aba <strong>API details</strong>, você gera as chaves de API usadas para obter o token JWT que autentica as requisições feitas à API do watsonx Orchestrate. Logo abaixo, o campo <strong>Service instance URL</strong> traz o endereço da sua instância, com um botão para copiá-lo, é o valor que você usará ao configurar o ADK ou qualquer integração externa.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_36.png" alt="Aba API details">
-
-    <h3 id="embed-security">Embed Security: segurança do chat incorporado</h3>
-
-    <p>A aba <strong>Embed Security</strong> controla a segurança do chat incorporado em sites e aplicações. A primeira opção define se os builders podem editar as configurações de segurança ou apenas visualizá-las.</p>
-
-    <p>Abaixo, a seção <strong>Security</strong> permite ativar a autenticação e a autorização dos usuários do chat incorporado: em <strong>Chat user identity</strong>, você informa a chave pública usada para verificar mensagens assinadas em RS256, garantindo que o tráfego venha de usuários reais; em <strong>Encrypt sensitive information</strong>, a mesma chave é usada para criptografar dados sensíveis.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_37.png" alt="Aba Embed Security">
-
-    <h3 id="platform-languages">Platform languages: idiomas do tenant</h3>
-
-    <p>Na aba <strong>Platform languages</strong>, você define quais idiomas ficam disponíveis para os usuários do tenant e qual deles é o padrão para todos.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_38.png" alt="Aba Platform languages">
-
-    <h3 id="member-credentials">Member credentials: credenciais individuais</h3>
-
-    <p>A aba <strong>Member credentials</strong> reúne as credenciais que você mesmo informou nos ambientes de rascunho e produção, o complemento individual das Team credentials que você viu no Security control center. Enquanto nenhuma credencial pessoal for adicionada, a lista aparece vazia, com o botão <code>Add credentials</code>.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_39.png" alt="Aba Member credentials">
-
-    <h3 id="models">Models: seleção de modelos</h3>
-
-    <p>Na aba <strong>Models</strong>, a opção <strong>Model selection</strong> habilita ou desabilita a escolha de modelos pelos usuários do tenant. Por padrão, ela vem desativada.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_40.png" alt="Aba Models">
-
-    <h3 id="analytics">Analytics: mascaramento de PII</h3>
-
-    <p>A aba <strong>Analytics</strong> controla como os dados de analytics são coletados e exibidos. A opção <strong>PII masking</strong> mascara informações pessoalmente identificáveis, como e-mails e telefones, nos metadados de trace: as entradas dos usuários e as saídas dos agentes continuam visíveis, mas os atributos sensíveis detectados são mascarados antes de aparecerem em dashboards, logs e relatórios.</p>
-
-    <p>Vale ler a nota logo abaixo do controle: os logs já gerados permanecem intactos, e apenas as traces criadas depois da ativação são mascaradas.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_41.png" alt="Aba Analytics com PII masking">
-
-    <h3 id="catalog">Catalog: acesso a ativos prontos</h3>
-
-    <p>Por fim, a aba <strong>Catalog</strong> define como os ativos são acessados e exibidos no catálogo do tenant. A opção <strong>Access to prebuilt assets</strong> habilita ou bloqueia o acesso dos usuários aos ativos prontos disponíveis na instância.</p>
-
-    <img class="lab-img" src="Assets_for_BuildBooks/lab06/lab06_42.png" alt="Aba Catalog">
-  </section>
-
-  <hr class="section-divider">
-
-  <!-- RESUMO -->
-  <section id="resumo">
-    <h2>Resumo</h2>
-
-    <p>Parabéns! 🎉 Você concluiu o Control Plane Lab do watsonx Orchestrate.</p>
-
-    <p>Ao longo deste laboratório, você usou o assistente de IA integrado ao painel para fazer perguntas em linguagem natural sobre os pontos críticos e os pontos positivos dos seus agentes, recebendo respostas diretas, com o raciocínio disponível para consulta.</p>
-
-    <p>Em seguida, navegou pelas seis abas do dashboard do Agentic Control Plane:</p>
-
-    <ul>
-      <li>Overview</li>
-      <li>Adoption</li>
-      <li>FinOps</li>
-      <li>Quality</li>
-      <li>Reliability</li>
-      <li>Security and Risk</li>
-    </ul>
-
-    <p>Onde foi possível entender como cada uma resume um aspecto diferente da operação: uso geral, engajamento, custo de tokens, qualidade das respostas, confiabilidade e segurança. Também viu como a janela de tempo (24h ou 7d) e a alternância entre visões por agente e por modelo mudam completamente a leitura dos painéis.</p>
-
-    <p>Depois, conheceu o AgentOps, o assistente de otimização de agentes em preview, e percorreu as áreas de administração do tenant: o Security control center, com os acessos de cada agente, as conexões e as credenciais de time, e as configurações em Settings, de retenção de dados e chaves de API a mascaramento de PII e acesso ao catálogo.</p>
-
-    <p>Com isso, você agora sabe onde encontrar as principais métricas de adoção, custo, qualidade, confiabilidade e segurança dos seus agentes, e onde ajustar as configurações que sustentam a governança do seu ambiente.</p>
-
-    <h3 id="sou-desenvolvedor">Sou desenvolvedor e quero me aprofundar no watsonx Orchestrate</h3>
-
-    <p>Todas as operações realizadas também estão disponíveis em uma experiência utilizando o ADK, o Agent Development Kit. <a href="https://developer.watson-orchestrate.ibm.com/" target="_blank">Clique aqui</a> para saber mais sobre como criar agentes, tools, bases de conhecimento e muito mais.</p>
-  </section>
-
-  <hr class="section-divider">
-
-  <!-- PRÓXIMOS PASSOS -->
-  <section id="proximos-passos">
-    <h2>Próximos Passos</h2>
-
-    <p>Este é o último laboratório desta série. <strong>Abaixo está uma coletânea de links oficiais, documentação, tutoriais e novidades da IBM watsonx Orchestrate e do Agent Development Kit (ADK) para você continuar se aprofundando.</strong></p>
-
-    <div class="callout callout--note">
-      <div>
-        <p style="margin:0;">Última atualização da coletânea: 15/07/2026.</p>
-      </div>
-    </div>
-
-    <table>
-      <thead><tr><th>Recurso</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Portal oficial da ADK (Welcome)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/" target="_blank">https://developer.watson-orchestrate.ibm.com/</a></td></tr>
-        <tr><td>O que é a ADK</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/getting_started/what_is" target="_blank">https://developer.watson-orchestrate.ibm.com/getting_started/what_is</a></td></tr>
-        <tr><td>Instalação / primeiros passos</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/getting_started/installing" target="_blank">https://developer.watson-orchestrate.ibm.com/getting_started/installing</a></td></tr>
-        <tr><td>Comandos CLI úteis</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/getting_started/cli" target="_blank">https://developer.watson-orchestrate.ibm.com/getting_started/cli</a></td></tr>
-        <tr><td>Exemplos</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/getting_started/examples" target="_blank">https://developer.watson-orchestrate.ibm.com/getting_started/examples</a></td></tr>
-        <tr><td>Índice completo da doc (<code>llms.txt</code>)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/llms.txt" target="_blank">https://developer.watson-orchestrate.ibm.com/llms.txt</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>Repositórios e pacotes</b></p>
-
-    <table>
-      <thead><tr><th>Recurso</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>GitHub: <code>IBM/ibm-watsonx-orchestrate-adk</code></td><td style="word-break:break-all;"><a href="https://github.com/IBM/ibm-watsonx-orchestrate-adk" target="_blank">https://github.com/IBM/ibm-watsonx-orchestrate-adk</a></td></tr>
-        <tr><td>PyPI: <code>ibm-watsonx-orchestrate</code></td><td style="word-break:break-all;"><a href="https://pypi.org/project/ibm-watsonx-orchestrate/" target="_blank">https://pypi.org/project/ibm-watsonx-orchestrate/</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>Agentes</b></p>
-
-    <table>
-      <thead><tr><th>Tópico</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Visão geral de agentes</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/agents/overview" target="_blank">https://developer.watson-orchestrate.ibm.com/agents/overview</a></td></tr>
-        <tr><td>Criando agentes nativos</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/agents/build_agent" target="_blank">https://developer.watson-orchestrate.ibm.com/agents/build_agent</a></td></tr>
-        <tr><td>Escolhendo o estilo do agente (ReAct, Flows, etc.)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/agents/agent_styles" target="_blank">https://developer.watson-orchestrate.ibm.com/agents/agent_styles</a></td></tr>
-        <tr><td>Conectar agentes externos (LangGraph, A2A)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/agents/connect_agent" target="_blank">https://developer.watson-orchestrate.ibm.com/agents/connect_agent</a></td></tr>
-        <tr><td>Importar e implantar agentes</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/agents/import_agent" target="_blank">https://developer.watson-orchestrate.ibm.com/agents/import_agent</a></td></tr>
-        <tr><td>Descrições e instruções de agentes</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/agents/descriptions" target="_blank">https://developer.watson-orchestrate.ibm.com/agents/descriptions</a></td></tr>
-        <tr><td>Gerenciar agentes</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/agents/manage_agent" target="_blank">https://developer.watson-orchestrate.ibm.com/agents/manage_agent</a></td></tr>
-        <tr><td>Skills specifications (Public Preview)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/agents/skills" target="_blank">https://developer.watson-orchestrate.ibm.com/agents/skills</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>Ferramentas (Tools) e Toolkits</b></p>
-
-    <table>
-      <thead><tr><th>Tópico</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Visão geral de tools</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/overview" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/overview</a></td></tr>
-        <tr><td>Tools em Python</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/create_tool" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/create_tool</a></td></tr>
-        <tr><td>Tools baseadas em OpenAPI</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/create_openapi_tool" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/create_openapi_tool</a></td></tr>
-        <tr><td>Gerenciamento de dependências Python</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/python_dependency_management" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/python_dependency_management</a></td></tr>
-        <tr><td>Estrutura de resposta e anotações de tools</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/tool_response_structure" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/tool_response_structure</a></td></tr>
-        <tr><td>Logs de tools Python</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/log_behavior" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/log_behavior</a></td></tr>
-        <tr><td>Toolkits: visão geral</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/toolkits/overview" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/toolkits/overview</a></td></tr>
-        <tr><td>Toolkits MCP remotos</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/toolkits/remote_mcp_toolkits" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/toolkits/remote_mcp_toolkits</a></td></tr>
-        <tr><td>Toolkits MCP locais</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/toolkits/local_mcp_toolkits" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/toolkits/local_mcp_toolkits</a></td></tr>
-        <tr><td>Toolkits Python</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/toolkits/python_toolkits" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/toolkits/python_toolkits</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>Agentic Workflows (Flows)</b></p>
-
-    <table>
-      <thead><tr><th>Tópico</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Entendendo agentic workflows</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/overview" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/flows/overview</a></td></tr>
-        <tr><td>Construindo um flow</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/building_flow" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/flows/building_flow</a></td></tr>
-        <tr><td>Mapeamento de entrada/saída</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/data_map" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/flows/data_map</a></td></tr>
-        <tr><td>Nó de decisões (Public Preview)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/decisions_node" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/flows/decisions_node</a></td></tr>
-        <tr><td>Tratamento de erros</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/error_handling" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/flows/error_handling</a></td></tr>
-        <tr><td>Atividades multiusuário</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/multi_user" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/flows/multi_user</a></td></tr>
-        <tr><td>Mascaramento de dados sensíveis</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/masking_sensitive_data" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/flows/masking_sensitive_data</a></td></tr>
-        <tr><td>Scheduler (Public Preview)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/scheduler" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/flows/scheduler</a></td></tr>
-        <tr><td>Rodar workflows via MCP (Public Preview)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/mcp_workflows" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/flows/mcp_workflows</a></td></tr>
-        <tr><td>Testando um flow</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tools/flows/testing_flow" target="_blank">https://developer.watson-orchestrate.ibm.com/tools/flows/testing_flow</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>MCP Server (Model Context Protocol)</b></p>
-
-    <table>
-      <thead><tr><th>Tópico</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Instalando o ADK MCP Server</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_installation" target="_blank">https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_installation</a></td></tr>
-        <tr><td>Configurando o ADK MCP Server</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_configuration" target="_blank">https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_configuration</a></td></tr>
-        <tr><td>Conectando clientes MCP</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_integration" target="_blank">https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_integration</a></td></tr>
-        <tr><td>Documentation MCP Server</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_docs_server" target="_blank">https://developer.watson-orchestrate.ibm.com/mcp_server/wxOmcp_docs_server</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>Developer Edition (ambiente local)</b></p>
-
-    <table>
-      <thead><tr><th>Tópico</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>O que é a Developer Edition</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/developer_edition/wxOde_overview" target="_blank">https://developer.watson-orchestrate.ibm.com/developer_edition/wxOde_overview</a></td></tr>
-        <tr><td>Instalando a Developer Edition</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/developer_edition/wxOde_setup" target="_blank">https://developer.watson-orchestrate.ibm.com/developer_edition/wxOde_setup</a></td></tr>
-        <tr><td>Gerenciando o servidor local</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/developer_edition/manage_local_server" target="_blank">https://developer.watson-orchestrate.ibm.com/developer_edition/manage_local_server</a></td></tr>
-        <tr><td>Gerenciando a UI local</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/developer_edition/manage_ui" target="_blank">https://developer.watson-orchestrate.ibm.com/developer_edition/manage_ui</a></td></tr>
-        <tr><td>Ambiente air-gapped</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/environment/air_gap_environment" target="_blank">https://developer.watson-orchestrate.ibm.com/environment/air_gap_environment</a></td></tr>
-        <tr><td>Boletins de segurança</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/developer_edition/security_bulletins" target="_blank">https://developer.watson-orchestrate.ibm.com/developer_edition/security_bulletins</a></td></tr>
-      </tbody>
-    </table>
-
-    <p><b>Modelos (LLMs)</b></p>
-
-    <table>
-      <thead><tr><th>Tópico</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Escolhendo o LLM</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/llm/getting_started_llm" target="_blank">https://developer.watson-orchestrate.ibm.com/llm/getting_started_llm</a></td></tr>
-        <tr><td>Gerenciando modelos virtuais</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/llm/managing_llm" target="_blank">https://developer.watson-orchestrate.ibm.com/llm/managing_llm</a></td></tr>
-        <tr><td>Políticas de modelo (Public Preview)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/llm/model_policies" target="_blank">https://developer.watson-orchestrate.ibm.com/llm/model_policies</a></td></tr>
-        <tr><td>Observabilidade com Langfuse</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/llm/observability" target="_blank">https://developer.watson-orchestrate.ibm.com/llm/observability</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>SDK (Python)</b></p>
-
-    <table>
-      <thead><tr><th>Tópico</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Introdução ao SDK</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/sdk_intro" target="_blank">https://developer.watson-orchestrate.ibm.com/sdk/sdk_intro</a></td></tr>
-        <tr><td>Client</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/client" target="_blank">https://developer.watson-orchestrate.ibm.com/sdk/client</a></td></tr>
-        <tr><td>Context</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/context" target="_blank">https://developer.watson-orchestrate.ibm.com/sdk/context</a></td></tr>
-        <tr><td>Memory</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/memory" target="_blank">https://developer.watson-orchestrate.ibm.com/sdk/memory</a></td></tr>
-        <tr><td>Chat models</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/chat_wxo" target="_blank">https://developer.watson-orchestrate.ibm.com/sdk/chat_wxo</a></td></tr>
-        <tr><td>Embeddings</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/sdk/wxo_embeddings" target="_blank">https://developer.watson-orchestrate.ibm.com/sdk/wxo_embeddings</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>Avaliação (Evaluation) e Observabilidade</b></p>
-
-    <table>
-      <thead><tr><th>Tópico</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Visão geral de avaliação</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/overview" target="_blank">https://developer.watson-orchestrate.ibm.com/evaluate/overview</a></td></tr>
-        <tr><td>Avaliando agentes e tools</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/evaluate" target="_blank">https://developer.watson-orchestrate.ibm.com/evaluate/evaluate</a></td></tr>
-        <tr><td>Criando dataset de avaliação</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/create_data" target="_blank">https://developer.watson-orchestrate.ibm.com/evaluate/create_data</a></td></tr>
-        <tr><td>Avaliação rápida</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/quick_eval" target="_blank">https://developer.watson-orchestrate.ibm.com/evaluate/quick_eval</a></td></tr>
-        <tr><td>Rubric Evaluations</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/rubric" target="_blank">https://developer.watson-orchestrate.ibm.com/evaluate/rubric</a></td></tr>
-        <tr><td>Teste de vulnerabilidade de LLM</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/evaluate/llm_vulnerability" target="_blank">https://developer.watson-orchestrate.ibm.com/evaluate/llm_vulnerability</a></td></tr>
-        <tr><td>Traces: visão geral</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/traces/overview" target="_blank">https://developer.watson-orchestrate.ibm.com/traces/overview</a></td></tr>
-        <tr><td>Traces via CLI</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/traces/traces_with_cli" target="_blank">https://developer.watson-orchestrate.ibm.com/traces/traces_with_cli</a></td></tr>
-        <tr><td>Traces via Python</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/traces/traces_with_python" target="_blank">https://developer.watson-orchestrate.ibm.com/traces/traces_with_python</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>Knowledge Bases, Conexões e Canais</b></p>
-
-    <table>
-      <thead><tr><th>Tópico</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Knowledge bases: visão geral</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/knowledge_base/overview" target="_blank">https://developer.watson-orchestrate.ibm.com/knowledge_base/overview</a></td></tr>
-        <tr><td>Criando knowledge bases</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/knowledge_base/build_kb" target="_blank">https://developer.watson-orchestrate.ibm.com/knowledge_base/build_kb</a></td></tr>
-        <tr><td>Por que usar conexões</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/connections/overview" target="_blank">https://developer.watson-orchestrate.ibm.com/connections/overview</a></td></tr>
-        <tr><td>Criando conexões</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/connections/build_connections" target="_blank">https://developer.watson-orchestrate.ibm.com/connections/build_connections</a></td></tr>
-        <tr><td>Canais: visão geral (Teams, Slack, WhatsApp, SMS...)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/channels/overview" target="_blank">https://developer.watson-orchestrate.ibm.com/channels/overview</a></td></tr>
-        <tr><td>Adicionando voz a um agente</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/voice/adding_voice_to_agent" target="_blank">https://developer.watson-orchestrate.ibm.com/voice/adding_voice_to_agent</a></td></tr>
-        <tr><td>Configuração de voz</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/voice/managing_voice" target="_blank">https://developer.watson-orchestrate.ibm.com/voice/managing_voice</a></td></tr>
-        <tr><td>Plug-ins</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/plugins/plugins" target="_blank">https://developer.watson-orchestrate.ibm.com/plugins/plugins</a></td></tr>
-        <tr><td>Workspaces</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/workspaces/overview" target="_blank">https://developer.watson-orchestrate.ibm.com/workspaces/overview</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>Tutoriais e Guias</b></p>
-
-    <table>
-      <thead><tr><th>Tutorial</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Seu primeiro agente (Hello World)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_1_hello_world" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_1_hello_world</a></td></tr>
-        <tr><td>Agente Empower</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_2_arrows_internal_employees" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_2_arrows_internal_employees</a></td></tr>
-        <tr><td>Suporte multilíngue</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_3_multi_language_support" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_3_multi_language_support</a></td></tr>
-        <tr><td>Agente Healthcare Provider</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_4_healthcare_provider" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_4_healthcare_provider</a></td></tr>
-        <tr><td>Usando watsonx Orchestrate + BeeAI Framework</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_beeai_framework" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_beeai_framework</a></td></tr>
-        <tr><td>Usando watsonx Orchestrate + Langflow</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_langflow" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/tutorial_langflow</a></td></tr>
-        <tr><td>CI/CD: Parte 1</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-1" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-1</a></td></tr>
-        <tr><td>CI/CD: Parte 2</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-2" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-2</a></td></tr>
-        <tr><td>CI/CD: Parte 3</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-3" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-3</a></td></tr>
-        <tr><td>CI/CD: Parte 4</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-4" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/ci_cd/deployment-cicd-approach-4</a></td></tr>
-        <tr><td>Guia de Performance (geral)</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/performance/performance-guide-v2" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/performance/performance-guide-v2</a></td></tr>
-        <tr><td>Tutoriais avançados</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/tutorials/advanced_tutorials" target="_blank">https://developer.watson-orchestrate.ibm.com/tutorials/advanced_tutorials</a></td></tr>
-        <tr><td>Getting Started (IBM Developer)</td><td style="word-break:break-all;"><a href="https://developer.ibm.com/tutorials/getting-started-with-watsonx-orchestrate/" target="_blank">https://developer.ibm.com/tutorials/getting-started-with-watsonx-orchestrate/</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>Documentação oficial do produto</b></p>
-
-    <table>
-      <thead><tr><th>Recurso</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Página de desenvolvedores do watsonx Orchestrate</td><td style="word-break:break-all;"><a href="https://www.ibm.com/products/watsonx-orchestrate/developers" target="_blank">https://www.ibm.com/products/watsonx-orchestrate/developers</a></td></tr>
-        <tr><td>Construindo agentes com a ADK</td><td style="word-break:break-all;"><a href="https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=agents-building-using-adk" target="_blank">https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=agents-building-using-adk</a></td></tr>
-        <tr><td>Release notes (SaaS)</td><td style="word-break:break-all;"><a href="https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=release-notes" target="_blank">https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=release-notes</a></td></tr>
-        <tr><td>Release notes (On-premises)</td><td style="word-break:break-all;"><a href="https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=notes-release-premises" target="_blank">https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=notes-release-premises</a></td></tr>
-      </tbody>
-    </table>
-
-    <hr class="section-divider">
-
-    <p><b>Novidades / "Coisas novas" (2026)</b></p>
-
-    <table>
-      <thead><tr><th>Item</th><th>Link</th></tr></thead>
-      <tbody>
-        <tr><td>Troubleshooting</td><td style="word-break:break-all;"><a href="https://developer.watson-orchestrate.ibm.com/release/troubleshooting" target="_blank">https://developer.watson-orchestrate.ibm.com/release/troubleshooting</a></td></tr>
-        <tr><td><strong>Agentic Control Plane</strong> (anúncio, jun/2026)</td><td style="word-break:break-all;"><a href="https://www.ibm.com/new/announcements/introducing-the-agentic-control-plane" target="_blank">https://www.ibm.com/new/announcements/introducing-the-agentic-control-plane</a></td></tr>
-        <tr><td>What's new: comunidade (mar/2026)</td><td style="word-break:break-all;"><a href="https://community.ibm.com/community/user/blogs/daiane-camila-bizari2/2026/04/02/whats-new-in-ibm-watsonx-orchestrate" target="_blank">https://community.ibm.com/community/user/blogs/daiane-camila-bizari2/2026/04/02/whats-new-in-ibm-watsonx-orchestrate</a></td></tr>
-        <tr><td>"Orchestrate More, Worry Less" (mar/2026)</td><td style="word-break:break-all;"><a href="https://community.ibm.com/community/user/blogs/alan-francis-cheeramvelil/2026/04/12/orchestrate-more-worry-less-whats-new-in-ibm-watso" target="_blank">https://community.ibm.com/community/user/blogs/alan-francis-cheeramvelil/2026/04/12/orchestrate-more-worry-less-whats-new-in-ibm-watso</a></td></tr>
-        <tr><td>Newsletter técnica (jun/2026)</td><td style="word-break:break-all;"><a href="https://community.ibm.com/community/user/blogs/gustavo-villegas/2026/05/28/watsonx-orchestrate-news-a-touchpoint-june2026" target="_blank">https://community.ibm.com/community/user/blogs/gustavo-villegas/2026/05/28/watsonx-orchestrate-news-a-touchpoint-june2026</a></td></tr>
-      </tbody>
-    </table>
-
-    <div class="callout callout--note">
-      <div>
-        <div class="callout__title">Dica</div>
-        <p style="margin:0;">consulte sempre a página <strong>What's new</strong> para ver a versão mais recente, já que a ADK é atualizada com frequência.</p>
-      </div>
-    </div>
-  </section>
-
-  <div class="lab-nav">
-    <a href="lab5.html">← Lab 5: Debug de Agentes</a>
-    <a href="index.html" class="primary">Voltar ao início →</a>
-  </div>
 </main>
 
 <footer class="c-footer">

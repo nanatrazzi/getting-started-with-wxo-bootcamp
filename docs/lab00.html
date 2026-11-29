@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab 00 · Conhecendo o watsonx Orchestrate</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --carbon-blue-60: #0f62fe; --carbon-blue-70: #0043ce; --carbon-blue-10: #edf5ff;
+    --carbon-gray-100: #161616; --carbon-gray-90: #262626; --carbon-gray-80: #393939;
+    --carbon-gray-70: #525252; --carbon-gray-30: #c6c6c6; --carbon-gray-20: #e0e0e0;
+    --carbon-gray-10: #f4f4f4; --carbon-white: #ffffff; --carbon-teal-60: #007d79;
+    --carbon-green-60: #198038; --carbon-green-10: #defbe6; --carbon-yellow-30: #f1c21b;
+    --carbon-red-60: #da1e28; --sidebar-width: 256px; --header-height: 48px;
+    --font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+  html { font-size: 14px; }
+  body { font-family: var(--font); color: var(--text-primary); background: var(--carbon-gray-10); line-height: 1.5; }
+  .c-header { position: fixed; top: 0; left: 0; right: 0; height: var(--header-height); background: var(--carbon-gray-100); color: var(--carbon-white); display: flex; align-items: center; z-index: 9000; padding: 0 16px; gap: 16px; }
+  .c-header__logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--carbon-white); }
+  .c-header__logo svg { fill: var(--carbon-white); }
+  .c-header__name { font-size: 14px; font-weight: 400; letter-spacing: .1px; white-space: nowrap; color: var(--carbon-gray-30); }
+  .c-header__divider { width: 1px; height: 24px; background: var(--carbon-gray-80); }
+  .c-header__title { font-size: 14px; font-weight: 400; color: var(--carbon-white); }
+  .c-sidenav { position: fixed; top: var(--header-height); left: 0; bottom: 0; width: var(--sidebar-width); background: var(--carbon-gray-90); overflow-y: auto; z-index: 8000; }
+  .c-sidenav__section-title { padding: 16px 16px 8px; font-size: 12px; font-weight: 600; letter-spacing: .32px; text-transform: uppercase; color: var(--carbon-gray-30); }
+  .c-sidenav__item { display: block; padding: 10px 16px; font-size: 14px; color: var(--carbon-gray-30); text-decoration: none; border-left: 3px solid transparent; transition: background .1s, color .1s; }
+  .c-sidenav__item:hover { background: var(--carbon-gray-80); color: var(--carbon-white); }
+  .c-sidenav__item.active { background: var(--carbon-blue-60); color: var(--carbon-white); border-left-color: var(--carbon-white); font-weight: 500; }
+  .c-sidenav__item .lab-num { display: inline-block; font-size: 11px; font-weight: 600; background: var(--carbon-gray-70); color: var(--carbon-white); border-radius: 2px; padding: 0 5px; margin-right: 6px; }
+  .c-sidenav__item.active .lab-num { background: rgba(255,255,255,0.2); }
+  /* ─── ACCORDION MATERIAIS ─── */
+  .c-sidenav__accordion-btn {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 16px 16px 8px; font-size: 12px; font-weight: 600;
+    letter-spacing: .32px; text-transform: uppercase; color: var(--carbon-gray-30);
+    background: none; border: none; cursor: pointer;
+  }
+  .c-sidenav__accordion-btn:hover { color: var(--carbon-white); }
+  .c-sidenav__accordion-btn .chevron {
+    width: 12px; height: 12px; transition: transform .2s;
+    fill: none; stroke: currentColor; stroke-width: 2;
+  }
+  .c-sidenav__accordion-btn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+  .c-sidenav__accordion-body { display: none; }
+  .c-sidenav__accordion-body.open { display: block; }
+  .c-content { margin-left: var(--sidebar-width); margin-top: var(--header-height); padding: 40px 48px 80px; max-width: 900px; }
+  .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); margin-bottom: 24px; }
+  .breadcrumb a { color: var(--carbon-blue-60); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb span { color: var(--carbon-gray-50, #8d8d8d); }
+  .page-header { margin-bottom: 32px; border-bottom: 1px solid var(--carbon-gray-20); padding-bottom: 24px; }
+  .page-header__eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .32px; text-transform: uppercase; color: var(--carbon-blue-60); margin-bottom: 8px; }
+  .page-header__h1 { font-size: 28px; font-weight: 300; line-height: 1.25; color: var(--text-primary); margin-bottom: 12px; }
+  .page-header__subtitle { font-size: 14px; color: var(--text-secondary); line-height: 1.5; max-width: 640px; }
+  h2 { font-size: 20px; font-weight: 400; margin: 40px 0 16px; color: var(--text-primary); border-bottom: 1px solid var(--carbon-gray-20); padding-bottom: 8px; }
+  h3 { font-size: 16px; font-weight: 600; margin: 28px 0 12px; color: var(--text-primary); }
+  h4 { font-size: 14px; font-weight: 600; margin: 20px 0 8px; color: var(--text-primary); }
+  p { margin-bottom: 14px; font-size: 14px; line-height: 1.6; }
+  ul, ol { padding-left: 24px; margin-bottom: 14px; }
+  li { margin-bottom: 6px; font-size: 14px; line-height: 1.6; }
+  strong { font-weight: 600; }
+  a { color: var(--carbon-blue-60); }
+  .callout { display: flex; gap: 12px; padding: 16px; margin: 20px 0; border-left: 4px solid; }
+  .callout--note { border-color: var(--carbon-blue-60); background: var(--carbon-blue-10); }
+  .callout--warning { border-color: var(--carbon-yellow-30); background: #fdf6da; }
+  .callout--tip { border-color: var(--carbon-teal-60); background: #d9fbfb; }
+  .callout--danger { border-color: var(--carbon-red-60); background: #fff1f1; }
+  .callout__title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .32px; margin-bottom: 6px; }
+  .callout--note .callout__title { color: var(--carbon-blue-60); }
+  .callout--warning .callout__title { color: #a4780a; }
+  .callout--tip .callout__title { color: var(--carbon-teal-60); }
+  .callout--danger .callout__title { color: var(--carbon-red-60); }
+  .callout p:last-child, .callout ul:last-child { margin: 0; }
+  /* Step indicator */
+  .step-list { list-style: none; padding: 0; counter-reset: step-counter; }
+  .step-list > li { counter-increment: step-counter; display: flex; gap: 16px; margin-bottom: 24px; align-items: flex-start; }
+  .step-list > li::before { content: counter(step-counter); display: flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; background: var(--carbon-blue-60); color: white; font-size: 13px; font-weight: 600; border-radius: 50%; flex-shrink: 0; margin-top: 2px; }
+  .step-content { flex: 1; }
+  /* Code blocks */
+  .code-block { background: var(--carbon-gray-90); color: #f4f4f4; font-family: var(--mono); font-size: 13px; padding: 16px 20px; margin: 12px 0; border-left: 4px solid var(--carbon-blue-60); overflow-x: auto; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  code { background: var(--carbon-gray-20); font-family: var(--mono); font-size: 12px; padding: 2px 6px; border-radius: 2px; }
+  /* Lab screenshot images */
+  .lab-img { display: block; max-width: 100%; border: 1px solid var(--border); margin: 16px 0; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .lab-img-caption { font-size: 12px; color: var(--text-secondary); margin-top: -12px; margin-bottom: 16px; font-style: italic; }
+  /* Navigation footer */
+  .lab-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--carbon-gray-20); gap: 16px; }
+  .lab-nav a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; font-size: 14px; font-weight: 500; text-decoration: none; border: 1px solid var(--carbon-blue-60); color: var(--carbon-blue-60); }
+  .lab-nav a.primary { background: var(--carbon-blue-60); color: white; }
+  .lab-nav a:hover { background: var(--carbon-blue-10); }
+  .lab-nav a.primary:hover { background: var(--carbon-blue-70); }
+  /* Section divider */
+  .section-divider { border: none; border-top: 1px solid var(--carbon-gray-20); margin: 40px 0; }
+  /* Tag pills */
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin-right: 6px; }
+  .tag--blue { background: var(--carbon-blue-10); color: var(--carbon-blue-60); }
+  .tag--red { background: #fff1f1; color: var(--carbon-red-60); }
+  .tag--green { background: var(--carbon-green-10); color: var(--carbon-green-60); }
+  /* Objectives box */
+  .obj-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+  .obj-item { background: var(--bg-surface); border: 1px solid var(--border); padding: 12px 14px; font-size: 13px; display: flex; gap: 10px; align-items: flex-start; }
+  .obj-item::before { content: "✓"; color: var(--carbon-green-60); font-weight: 700; flex-shrink: 0; }
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  th { background: var(--carbon-gray-80); color: var(--carbon-white); padding: 10px 14px; text-align: left; font-weight: 600; }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--carbon-gray-20); }
+  tr:nth-child(even) td { background: var(--carbon-gray-10); }
+  /* Link box */
+  .link-box { background: var(--bg-surface); border: 1px solid var(--border); padding: 16px 20px; margin: 16px 0; display: flex; align-items: center; gap: 16px; }
+  .link-box a { color: var(--carbon-blue-60); font-weight: 500; word-break: break-all; }
+  .c-footer { margin-left: var(--sidebar-width); padding: 24px 48px; border-top: 1px solid var(--carbon-gray-20); font-size: 12px; color: var(--text-secondary); background: var(--bg-surface); }
+  @media (max-width: 768px) { .c-sidenav { display: none; } .c-content, .c-footer { margin-left: 0; padding: 24px 20px 60px; } .obj-list { grid-template-columns: 1fr; } }
+
+  /* ═══════════════════════════════════════════════════════
+     IBM Carbon Design System — White / Gray-100 theme tokens
+     https://carbondesignsystem.com/guidelines/color/tokens
+     ═══════════════════════════════════════════════════════ */
+
+  /* ── Light (White theme) ── */
+  :root {
+    /* backgrounds */
+    --cds-background:          #ffffff;   /* $background */
+    --cds-background-hover:    #e8e8e8;   /* $background-hover */
+    --cds-layer-01:            #f4f4f4;   /* $layer-01 */
+    --cds-layer-02:            #ffffff;   /* $layer-02 */
+    --cds-layer-hover-01:      #e8e8e8;   /* $layer-hover-01 */
+    /* ui */
+    --cds-border-subtle:       #e0e0e0;   /* $border-subtle-00 */
+    --cds-border-strong:       #8d8d8d;   /* $border-strong-01 */
+    /* text */
+    --cds-text-primary:        #161616;   /* $text-primary */
+    --cds-text-secondary:      #525252;   /* $text-secondary */
+    --cds-text-placeholder:    #a8a8a8;   /* $text-placeholder */
+    --cds-text-on-color:       #ffffff;   /* $text-on-color */
+    --cds-text-helper:         #6f6f6f;   /* $text-helper */
+    /* interactive */
+    --cds-link-primary:        #0f62fe;   /* $link-primary */
+    --cds-interactive:         #0f62fe;   /* $interactive */
+    --cds-focus:               #0f62fe;   /* $focus */
+    /* code/shell */
+    --cds-code-bg:             #282828;   /* always dark for code blocks */
+    --cds-code-text:           #f4f4f4;
+    /* shell nav (Gray 10 shell) */
+    --cds-shell-bg:            #ffffff;   /* $shell-side-nav-bg-01 (White shell) */
+    --cds-shell-header-bg:     #161616;   /* $shell-header-bg-01 */
+    --cds-shell-link:          #161616;   /* nav item text */
+    --cds-shell-link-hover-bg: #edf5ff;   /* Blue-10 tint on hover */
+    --cds-shell-category:      #0f62fe;   /* Blue-60 — accent category titles */
+    --cds-shell-accent:        #0f62fe;   /* IBM Blue-60 */
+    --cds-shell-accent-tint:   #edf5ff;   /* Blue-10 */
+    --cds-shell-active-text:   #0f62fe;   /* Blue text on blue-10 active bg */
+    --cds-shell-hover-text:    #0f62fe;   /* Blue text on blue-10 hover bg */
+    /* notification / callout tints */
+    --cds-notification-info-bg:    #edf5ff;
+    --cds-notification-success-bg: #defbe6;
+    --cds-notification-warning-bg: #fdf6da;
+    --cds-notification-error-bg:   #fff1f1;
+    --cds-danger-text:             #a2191f;
+  }
+
+  /* ── Dark (Gray 100 theme) ── */
+  html.dark {
+    /* backgrounds */
+    --cds-background:          #161616;   /* $background */
+    --cds-background-hover:    #353535;   /* $background-hover */
+    --cds-layer-01:            #262626;   /* $layer-01 */
+    --cds-layer-02:            #393939;   /* $layer-02 */
+    --cds-layer-hover-01:      #353535;   /* $layer-hover-01 */
+    /* ui */
+    --cds-border-subtle:       #393939;   /* $border-subtle-00 */
+    --cds-border-strong:       #6f6f6f;   /* $border-strong-01 */
+    /* text */
+    --cds-text-primary:        #f4f4f4;   /* $text-primary */
+    --cds-text-secondary:      #c6c6c6;   /* $text-secondary */
+    --cds-text-placeholder:    #6f6f6f;   /* $text-placeholder */
+    --cds-text-on-color:       #ffffff;   /* $text-on-color */
+    --cds-text-helper:         #8d8d8d;   /* $text-helper */
+    /* interactive */
+    --cds-link-primary:        #78a9ff;   /* $link-primary (dark) */
+    --cds-interactive:         #4589ff;   /* $interactive (dark) */
+    --cds-focus:               #ffffff;   /* $focus (dark) */
+    /* code/shell */
+    --cds-code-bg:             #161616;
+    --cds-code-text:           #f4f4f4;
+    /* shell nav (Gray 100 shell) */
+    --cds-shell-bg:            #161616;   /* $shell-side-nav-bg-01 (Gray 100 shell) */
+    --cds-shell-header-bg:     #161616;
+    --cds-shell-link:          #c6c6c6;
+    --cds-shell-link-hover-bg: #353535;
+    --cds-shell-category:      #8d8d8d;
+    --cds-shell-accent:        #4589ff;   /* Blue-50 — border accent in dark */
+    --cds-shell-accent-tint:   #0f62fe;   /* Blue-60 solid for active bg */
+    --cds-shell-active-text:   #ffffff;   /* White text on blue active bg */
+    --cds-shell-hover-text:    #f4f4f4;   /* Light text on dark hover bg */
+    /* notification / callout tints */
+    --cds-notification-info-bg:    #001141;
+    --cds-notification-success-bg: #071908;
+    --cds-notification-warning-bg: #302200;
+    --cds-notification-error-bg:   #2d0709;
+    --cds-danger-text:             #ff8389;
+  }
+
+  /* ── Semantic aliases (shorthand used in rules below) ── */
+  :root,html.dark {
+    --bg-page:    var(--cds-layer-01);
+    --bg-surface: var(--cds-background);
+    --text-primary:   var(--cds-text-primary);
+    --text-secondary: var(--cds-text-secondary);
+    --border:     var(--cds-border-subtle);
+  }
+
+  /* ═══════════════ COMPONENT OVERRIDES ═══════════════ */
+
+  /* body */
+  body { background: var(--cds-layer-01) !important; color: var(--cds-text-primary) !important; }
+
+  /* ── Shell header (always gray-100 regardless of theme) ── */
+  .c-header         { background: var(--cds-shell-header-bg) !important; }
+  .c-header__name   { color: #a8a8a8 !important; }
+  .c-header__title  { color: #f4f4f4 !important; }
+  .c-header__divider { background: #393939 !important; }
+
+  /* ── Shell side-nav ── */
+  .c-sidenav { background: var(--cds-shell-bg) !important; border-right: 2px solid var(--cds-border-subtle) !important; }
+  .c-sidenav__section-title { color: var(--cds-shell-category) !important; }
+  .c-sidenav__item { color: var(--cds-shell-link) !important; border-left: 3px solid transparent !important; }
+  .c-sidenav__item:hover { background: var(--cds-shell-link-hover-bg) !important; color: var(--cds-shell-hover-text, #0f62fe) !important; border-left-color: var(--cds-shell-accent, #0f62fe) !important; }
+  .c-sidenav__item.active { background: var(--cds-shell-accent-tint, #edf5ff) !important; color: var(--cds-shell-active-text, #0f62fe) !important; border-left-color: var(--cds-shell-accent, #0f62fe) !important; font-weight: 600 !important; }
+  .c-sidenav__item .lab-num { background: var(--cds-shell-accent-tint, #edf5ff) !important; color: var(--cds-shell-active-text, #0f62fe) !important; }
+  .c-sidenav__item.active .lab-num { background: rgba(255,255,255,0.2) !important; color: var(--cds-shell-active-text, #0f62fe) !important; }
+  .c-sidenav__accordion-btn { color: var(--cds-shell-category) !important; }
+  .c-sidenav__accordion-btn:hover { color: var(--cds-shell-hover-text, #0f62fe) !important; }
+
+  /* ── Footer ── */
+  .c-footer { background: var(--cds-background) !important; border-top-color: var(--cds-border-subtle) !important; color: var(--cds-text-secondary) !important; }
+
+  /* ── Typography ── */
+  h2, h3, h4 { color: var(--cds-text-primary) !important; }
+  h2 { border-bottom-color: var(--cds-border-subtle) !important; }
+  p { color: var(--cds-text-primary) !important; }
+  li { color: var(--cds-text-primary) !important; }
+  strong { color: inherit !important; }
+  a { color: var(--cds-link-primary) !important; }
+  .page-header { border-bottom-color: var(--cds-border-subtle) !important; }
+  .page-header__h1 { color: var(--cds-text-primary) !important; }
+  .page-header__eyebrow { color: #0f62fe !important; }
+  html.dark .page-header__eyebrow { color: #78a9ff !important; }
+  .page-header__subtitle { color: var(--cds-text-secondary) !important; }
+  .breadcrumb { color: var(--cds-text-secondary) !important; }
+  .breadcrumb span { color: var(--cds-text-helper) !important; }
+  .lab-img-caption { color: var(--cds-text-helper) !important; }
+  .section-divider { border-top-color: var(--cds-border-subtle) !important; }
+
+  /* ── Surfaces / Cards ── */
+  .lab-card, .objective-tile, .prereq-list,
+  .file-card, .access-box, .update-notice,
+  .link-box, .node-card, .obj-item {
+    background: var(--cds-background) !important;
+    border-color: var(--cds-border-subtle) !important;
+    color: var(--cds-text-primary) !important;
+  }
+  .lab-card__title { color: var(--cds-text-primary) !important; }
+  .lab-card__desc, .lab-card__num { color: var(--cds-text-secondary) !important; }
+
+  /* ── Tables ── */
+  table th, .vehicle-table th { background: #393939 !important; color: #f4f4f4 !important; }
+  html.dark table th, html.dark .vehicle-table th { background: #474747 !important; color: #f4f4f4 !important; }
+  table td, .vehicle-table td { color: var(--cds-text-primary) !important; border-bottom-color: var(--cds-border-subtle) !important; }
+  table tr:nth-child(even) td,
+  .vehicle-table tr:nth-child(even) td { background: var(--cds-layer-01) !important; }
+
+  /* ── Code ── */
+  .code-block, .questions-block {
+    background: var(--cds-code-bg) !important;
+    color: var(--cds-code-text) !important;
+  }
+  code {
+    background: var(--cds-layer-02) !important;
+    color: var(--cds-text-primary) !important;
+    border: 1px solid var(--cds-border-subtle) !important;
+  }
+
+  /* ── Callouts — light = tint, dark = dark tint ── */
+  .callout--note    { background: var(--cds-notification-info-bg) !important; }
+  .callout--tip     { background: var(--cds-notification-success-bg) !important; }
+  .callout--warning { background: var(--cds-notification-warning-bg) !important; }
+  .callout--danger  { background: var(--cds-notification-error-bg) !important; }
+  .callout p, .callout li { color: var(--cds-text-primary) !important; }
+  /* callout titles — light */
+  .callout--note    .callout__title { color: #0043ce !important; }
+  .callout--tip     .callout__title { color: #198038 !important; }
+  .callout--warning .callout__title { color: #8a3800 !important; }
+  .callout--danger  .callout__title { color: #a2191f !important; }
+  /* callout titles — dark (lighter for contrast) */
+  html.dark .callout--note    .callout__title { color: #78a9ff !important; }
+  html.dark .callout--tip     .callout__title { color: #42be65 !important; }
+  html.dark .callout--warning .callout__title { color: #f1c21b !important; }
+  html.dark .callout--danger  .callout__title { color: #ff8389 !important; }
+
+  /* ── Hero attention (informational, always dark) ── */
+  .hero-attention { background: #262626 !important; }
+  .hero-attention p { color: #f4f4f4 !important; }
+
+  /* ── Nav (prev/next) ── */
+  .lab-nav { border-top-color: var(--cds-border-subtle) !important; }
+  .lab-nav a { color: #0f62fe !important; border-color: #0f62fe !important; background: transparent !important; }
+  .lab-nav a:hover { background: #edf5ff !important; color: #0f62fe !important; }
+  .lab-nav a.primary { background: #0f62fe !important; color: #ffffff !important; border-color: #0f62fe !important; }
+  .lab-nav a.primary:hover { background: #0043ce !important; color: #ffffff !important; }
+  html.dark .lab-nav a { color: #78a9ff !important; border-color: #78a9ff !important; background: transparent !important; }
+  html.dark .lab-nav a:hover { background: #001d6c !important; color: #78a9ff !important; }
+  html.dark .lab-nav a.primary { background: #0f62fe !important; color: #ffffff !important; border-color: #0f62fe !important; }
+  html.dark .lab-nav a.primary:hover { background: #0043ce !important; color: #ffffff !important; }
+  /* CTA button — always blue bg, always white text */
+  .cta-btn { background: #0f62fe !important; color: #ffffff !important; }
+  .cta-btn:hover { background: #0043ce !important; color: #ffffff !important; }
+
+  /* ── Images ── */
+  .lab-img { border-color: var(--cds-border-subtle) !important; }
+
+  /* ── File cards ── */
+  .file-card__body, .file-card__actions { border-color: var(--cds-border-subtle) !important; }
+  .file-card__thumb { background: var(--cds-layer-01) !important; border-color: var(--cds-border-subtle) !important; }
+  .file-card__name { color: var(--cds-text-primary) !important; }
+  .file-card__desc, .file-card__meta { color: var(--cds-text-secondary) !important; }
+  html.dark .file-card__icon--pdf { background: #2d0709 !important; }
+  html.dark .file-card__icon--txt { background: #071908 !important; }
+
+  /* ── Access box ── */
+  .access-box__value { background: var(--cds-layer-01) !important; border-color: var(--cds-border-subtle) !important; color: var(--cds-text-primary) !important; }
+  .access-box__label { color: var(--cds-text-secondary) !important; }
+
+  /* ── Tag pills ── */
+  .tag--blue { background: #edf5ff !important; color: #0043ce !important; }
+  html.dark .tag--blue { background: #001d6c !important; color: #78a9ff !important; }
+  .tag--red  { background: #fff1f1 !important; color: #a2191f !important; }
+  html.dark .tag--red  { background: #2d0709 !important; color: #ff8389 !important; }
+  .tag--green{ background: #defbe6 !important; color: #0e6027 !important; }
+  html.dark .tag--green { background: #071908 !important; color: #42be65 !important; }
+
+  /* ── Theme toggle button ── */
+  .theme-toggle { display: flex; align-items: center; justify-content: center; margin-left: auto; width: 36px; height: 36px; border: none; border-radius: 50%; background: transparent; color: #a8a8a8; cursor: pointer; flex-shrink: 0; transition: color .15s, background .15s; }
+  .theme-toggle:hover { background: rgba(255,255,255,0.1); color: #f4f4f4; }
+  .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+</style>
+<style>
+  .lab00-index { background: var(--bg-surface); border: 1px solid var(--border); padding: 20px 24px; margin-bottom: 32px; }
+  .lab00-index h2 { margin-top: 0; }
+  .lab00-steps > li { margin-bottom: 1rem; }
+  .lab00-shot { margin: 1rem 0 1.5rem; }
+  .lab00-shot a { display: block; position: relative; }
+  .lab00-shot img { display: block; width: 100%; height: auto; margin: 0; }
+  .lab00-shot figcaption { color: var(--text-secondary); margin-top: 0.5rem; }
+  .lab00-mark { position: absolute; border: 3px solid #ff4d32; box-shadow: 0 0 0 1px #251510; border-radius: 4px; pointer-events: none; }
+</style>
+<link rel="stylesheet" href="bootcamp.css">
+<script src="bootcamp-nav.js" defer></script>
+</head>
+<body>
+
+<header class="c-header">
+  <button class="bootcamp-menu" type="button" aria-controls="bootcamp-sidebar" aria-expanded="false">Menu</button>
+    <a class="c-header__logo" href="index.html">
+    <img class="c-header__brand-image" src="ibm-8-bar.svg" alt="IBM">
+  </a>
+  <div class="c-header__divider"></div>
+  <span class="c-header__name">watsonx Orchestrate</span>
+  <div class="c-header__divider"></div>
+  <span class="c-header__title">Controle e Governança de Agentes de IA</span>
+  <button class="theme-toggle" id="themeToggle" title="Alternar tema" aria-label="Alternar tema claro/escuro">
+    <svg id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+  </button>
+</header>
+
+<nav class="c-sidenav" id="bootcamp-sidebar" aria-label="Laboratórios e materiais">
+  <div class="c-sidenav__section-title">Visão Geral</div>
+  <a class="c-sidenav__item" href="index.html">Introdução</a>
+  <div class="c-sidenav__section-title">Governança de Agentes</div>
+  <a class="c-sidenav__item active" href="lab00.html" aria-current="page"><span class="lab-num">Lab 00</span>Conhecendo a plataforma</a>
+  <a class="c-sidenav__item" href="lab1.html"><span class="lab-num">Lab 1</span>Data Poisoning</a>
+  <a class="c-sidenav__item" href="lab2.html"><span class="lab-num">Lab 2</span>Agentes Externos</a>
+  <a class="c-sidenav__item" href="lab3.html"><span class="lab-num">Lab 3</span>Controles</a>
+  <a class="c-sidenav__item" href="lab4.html"><span class="lab-num">Lab 4</span>Avaliação de Agentes</a>
+  <a class="c-sidenav__item" href="lab5.html"><span class="lab-num">Lab 5</span>Debugging</a>
+  <a class="c-sidenav__item" href="lab6.html"><span class="lab-num">Lab 6</span>Versionamento e Deploy</a>
+  <a class="c-sidenav__item" href="lab7.html"><span class="lab-num">Lab 7</span>Control Plane</a>
+  <div class="c-sidenav__section-title">Construindo Workflows</div>
+  <a class="c-sidenav__item" href="lab-workflow-1.html"><span class="lab-num">WF 1</span>Construindo Workflows</a>
+  <a class="c-sidenav__item" href="lab-workflow-2.html"><span class="lab-num">WF 2</span>Mensagens &amp; Ramificações</a>
+  <a class="c-sidenav__item" href="lab-workflow-3.html"><span class="lab-num">WF 3</span>Tratamento de Exceções</a>
+  <div class="c-sidenav__section-title">ADK (Developer experience)</div>
+  <a class="c-sidenav__item" href="lab-adk-1.html"><span class="lab-num">ADK 1</span>Ambiente e Primeiro Agente</a>
+  <a class="c-sidenav__item" href="lab-adk-2.html"><span class="lab-num">ADK 2</span>Tools em Python</a>
+  <a class="c-sidenav__item" href="lab-adk-3.html"><span class="lab-num">ADK 3</span>Multiagente e Publicação</a>
+
+  <button class="c-sidenav__accordion-btn" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded')==='true'?'false':'true'); this.nextElementSibling.classList.toggle('open');">
+    Materiais
+    <svg class="chevron" viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg>
+  </button>
+  <div class="c-sidenav__accordion-body">
+  <a class="c-sidenav__item" href="control-planning.html">Control Planning</a>
+  <a class="c-sidenav__item" href="workflow-documents.html">Workflow</a>
+  </div>
+</nav>
+
+<main class="c-content">
+  <div class="breadcrumb"><a href="index.html">Início</a><span>›</span><span>Laboratório 00</span></div>
+  <div class="page-header">
+    <div class="page-header__eyebrow">Laboratório 00</div>
+    <h1 class="page-header__h1">Conhecendo o watsonx Orchestrate</h1>
+    <p>Faça um tour pela instância do bootcamp e localize as áreas que você usará nos próximos laboratórios.</p>
+  </div>
+  <nav class="lab00-index" aria-labelledby="titulo-indice">
+    <h2 id="titulo-indice">Neste laboratório</h2>
+    <ol>
+      <li><a href="#acesso">Acesse sua instância</a></li>
+      <li><a href="#configuracoes">Localize as configurações</a></li>
+      <li><a href="#inventario">Explore o catálogo e o inventário</a></li>
+      <li><a href="#agentops">Encontre as áreas de monitoramento</a></li>
+      <li><a href="#governanca">Conheça os controles e a segurança</a></li>
+      <li><a href="#gateway">Reconheça as áreas do AI Gateway</a></li>
+    </ol>
+  </nav>
+  <section id="acesso">
+    <h2>Acesse sua instância</h2>
+    <ol class="lab00-steps">
+      <li>
+        <p>Abra a lista de recursos do IBM Cloud, selecione a instância de watsonx Orchestrate indicada para o bootcamp e abra a ferramenta na aba <strong>Manage</strong>. Se você já recebeu o endereço da instância, abra-o diretamente.</p>
+      </li>
+      <li>
+        <p>Na tela inicial, observe os indicadores de atividade, avaliações e implantação. Os números refletem a instância em que você entrou.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_04.png" aria-label="Ampliar: Painel de visão geral com indicadores de agentes e avaliações.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_04.png" width="3024" height="1890" loading="lazy" alt="Painel de visão geral com indicadores de agentes e avaliações.">
+          </a>
+          <figcaption>Painel de visão geral com indicadores de agentes e avaliações.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>Os itens disponíveis no menu dependem do seu acesso. Para este percurso, basta abrir as telas e observar o que cada área reúne.</p>
+      </li>
+    </ol>
+  </section>
+  <section id="configuracoes">
+    <h2>Localize as configurações</h2>
+    <ol class="lab00-steps">
+      <li>
+        <p>Abra <strong>Settings</strong> e localize <strong>Platform languages</strong>, onde aparecem os idiomas disponíveis na instância.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_08.png" aria-label="Ampliar: Aba Platform languages com os idiomas da instância.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_08.png" width="3024" height="1890" loading="lazy" alt="Aba Platform languages com os idiomas da instância.">
+          </a>
+          <figcaption>Aba Platform languages com os idiomas da instância.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>Em <strong>Member credentials</strong>, identifique a área de credenciais individuais e as conexões que podem exigir autenticação.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_09.png" aria-label="Ampliar: Aba Member credentials com a lista de conexões.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_09.png" width="3024" height="1890" loading="lazy" alt="Aba Member credentials com a lista de conexões.">
+          </a>
+          <figcaption>Aba Member credentials com a lista de conexões.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>Confira <strong>Models</strong> para localizar a configuração de seleção de modelos e <strong>Catalog</strong> para ver as opções de acesso aos ativos pré-construídos.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_12.png" aria-label="Ampliar: Configurações de acesso aos ativos pré-construídos no catálogo.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_12.png" width="3024" height="1890" loading="lazy" alt="Configurações de acesso aos ativos pré-construídos no catálogo.">
+          </a>
+          <figcaption>Configurações de acesso aos ativos pré-construídos no catálogo.</figcaption>
+        </figure>
+      </li>
+    </ol>
+  </section>
+  <section id="inventario">
+    <h2>Explore o catálogo e o inventário</h2>
+    <ol class="lab00-steps">
+      <li>
+        <p>No menu lateral, abra <strong>Catalog</strong>. Use a busca ou os filtros para explorar os agentes e outros ativos disponíveis.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_15.png" aria-label="Ampliar: Catálogo com cartões de agentes e filtros.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_15.png" width="3024" height="1890" loading="lazy" alt="Catálogo com cartões de agentes e filtros.">
+          </a>
+          <figcaption>Catálogo com cartões de agentes e filtros.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>Em <strong>Build &amp; Run</strong>, expanda <strong>Active inventory</strong> e abra <strong>Agents</strong>. Confira o workspace selecionado e localize <strong>Create agent</strong> para saber onde você começará a criar um agente nos próximos labs.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_17.png" aria-label="Ampliar: Inventário de agentes com destaque no botão Create agent.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_17.png" width="3024" height="1890" loading="lazy" alt="Inventário de agentes com destaque no botão Create agent.">
+            <span class="lab00-mark" style="left:88%;top:36.4%;width:8%;height:2.8%" aria-hidden="true"></span>
+          </a>
+          <figcaption>Inventário de agentes com destaque no botão Create agent.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>Abra <strong>Assistants</strong> para reconhecer a área de criação de assistentes. Visite <strong>Agentic workflows</strong> para ver os fluxos do workspace.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_19.png" aria-label="Ampliar: Lista de workflows do workspace selecionado.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_19.png" width="3024" height="1890" loading="lazy" alt="Lista de workflows do workspace selecionado.">
+          </a>
+          <figcaption>Lista de workflows do workspace selecionado.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>Abra <strong>Tools</strong> para ver as ferramentas do workspace e <strong>Knowledge</strong> para localizar as fontes de conhecimento que poderão ser usadas por agentes.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_21.png" aria-label="Ampliar: Tela Knowledge do inventário.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_21.png" width="3024" height="1890" loading="lazy" alt="Tela Knowledge do inventário.">
+          </a>
+          <figcaption>Tela Knowledge do inventário.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>No mesmo menu, localize <strong>Voice configurations</strong> e <strong>Phone</strong>. Essas telas centralizam as configurações de voz e as conexões telefônicas.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_23.png" aria-label="Ampliar: Tela Phone com a opção de criar uma conexão telefônica.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_23.png" width="3024" height="1890" loading="lazy" alt="Tela Phone com a opção de criar uma conexão telefônica.">
+          </a>
+          <figcaption>Tela Phone com a opção de criar uma conexão telefônica.</figcaption>
+        </figure>
+      </li>
+    </ol>
+  </section>
+  <section id="agentops">
+    <h2>Encontre as áreas de monitoramento</h2>
+    <ol class="lab00-steps">
+      <li>
+        <p>Em <strong>AgentOps</strong>, localize a área de otimização. O <strong>AgentOps Agent</strong> da captura mostra exemplos de ações para avaliar e acompanhar agentes.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_24.png" aria-label="Ampliar: Chat do AgentOps Agent com sugestões de ações.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_24.png" width="3024" height="1890" loading="lazy" alt="Chat do AgentOps Agent com sugestões de ações.">
+          </a>
+          <figcaption>Chat do AgentOps Agent com sugestões de ações.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>Abra <strong>Analytics</strong> e localize os filtros de agentes e período. Use esses filtros para restringir os dados exibidos.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_25.png" aria-label="Ampliar: Tela Analytics com os filtros de agente e período.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_25.png" width="3024" height="1890" loading="lazy" alt="Tela Analytics com os filtros de agente e período.">
+          </a>
+          <figcaption>Tela Analytics com os filtros de agente e período.</figcaption>
+        </figure>
+      </li>
+    </ol>
+  </section>
+  <section id="governanca">
+    <h2>Conheça os controles e a segurança</h2>
+    <ol class="lab00-steps">
+      <li>
+        <p>Abra <strong>Controls</strong>. Compare as abas <strong>Asset Controls</strong>, para controles por tipo de ativo, e <strong>Enterprise Controls</strong>, para controles da instância.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_26.png" aria-label="Ampliar: Tela Controls com destaque nas abas Asset Controls e Enterprise Controls.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_26.png" width="3024" height="1890" loading="lazy" alt="Tela Controls com destaque nas abas Asset Controls e Enterprise Controls.">
+            <span class="lab00-mark" style="left:18%;top:27%;width:19%;height:3.4%" aria-hidden="true"></span>
+          </a>
+          <figcaption>Tela Controls com destaque nas abas Asset Controls e Enterprise Controls.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>No <strong>Security control center</strong>, localize as áreas de identidade dos agentes, conexões e credenciais de equipe. Use <strong>Settings → Member credentials</strong> para voltar às credenciais individuais.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_29.png" aria-label="Ampliar: Área Team credentials do Security control center.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_29.png" width="3024" height="1890" loading="lazy" alt="Área Team credentials do Security control center.">
+          </a>
+          <figcaption>Área Team credentials do Security control center.</figcaption>
+        </figure>
+      </li>
+    </ol>
+  </section>
+  <section id="gateway">
+    <h2>Reconheça as áreas do AI Gateway</h2>
+    <ol class="lab00-steps">
+      <li>
+        <p>Se <strong>AI Gateway</strong> estiver disponível, abra <strong>Overview</strong> para ver o resumo dos ativos. As telas marcadas como <em>preview</em> nas capturas podem variar na sua instância.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_30.png" aria-label="Ampliar: Visão geral do AI Gateway com totais de ativos.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_30.png" width="3024" height="1890" loading="lazy" alt="Visão geral do AI Gateway com totais de ativos.">
+          </a>
+          <figcaption>Visão geral do AI Gateway com totais de ativos.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>Localize <strong>Models</strong> e <strong>MCP servers</strong>. Essas telas mostram os modelos e os servidores MCP conectados ao gateway.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_33.png" aria-label="Ampliar: Inventário de servidores MCP do AI Gateway.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_33.png" width="3024" height="1890" loading="lazy" alt="Inventário de servidores MCP do AI Gateway.">
+          </a>
+          <figcaption>Inventário de servidores MCP do AI Gateway.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <p>Visite <strong>Agent directory</strong>, <strong>Discover Agents</strong> e <strong>Platforms</strong> para reconhecer onde aparecem agentes externos, descobertas e plataformas conectadas.</p>
+        <figure class="lab00-shot">
+          <a href="Assets_for_BuildBooks/lab00/labwxo_36.png" aria-label="Ampliar: Tela Platforms do AI Gateway.">
+            <img src="Assets_for_BuildBooks/lab00/labwxo_36.png" width="3024" height="1890" loading="lazy" alt="Tela Platforms do AI Gateway.">
+          </a>
+          <figcaption>Tela Platforms do AI Gateway.</figcaption>
+        </figure>
+      </li>
+    </ol>
+  </section>
+  <div class="lab-nav">
+    <a href="index.html">← Introdução</a>
+    <a class="primary" href="lab1.html">Lab 1 · Data Poisoning →</a>
+  </div>
+</main>
+
+<footer class="c-footer">
+ Made by Nathalia Trazzi &amp; Julia Almeida
+</footer>
+
+<script>
+(function(){
+  var MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  var SUN  = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+  function applyTheme(dark) {
+    document.documentElement.classList.toggle('dark', dark);
+    var icon = document.getElementById('themeIcon');
+    if (icon) icon.innerHTML = dark ? SUN : MOON;
+  }
+  var saved = localStorage.getItem('wxo-theme');
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var isDark = saved ? saved === 'dark' : prefersDark;
+  applyTheme(isDark);
+  document.addEventListener('DOMContentLoaded', function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var nowDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('wxo-theme', nowDark ? 'dark' : 'light');
+      var icon = document.getElementById('themeIcon');
+      if (icon) icon.innerHTML = nowDark ? SUN : MOON;
+    });
+  });
+})();
+</script>
+</body>
+</html>

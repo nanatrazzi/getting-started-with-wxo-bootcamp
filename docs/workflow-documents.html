@@ -299,12 +299,15 @@
   .theme-toggle:hover { background: rgba(255,255,255,0.1); color: #f4f4f4; }
   .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 </style>
+<link rel="stylesheet" href="bootcamp.css">
+<script src="bootcamp-nav.js" defer></script>
 </head>
 <body>
 
 <header class="c-header">
+  <button class="bootcamp-menu" type="button" aria-controls="bootcamp-sidebar" aria-expanded="false">Menu</button>
   <a class="c-header__logo" href="index.html">
-    <span style="display:inline-flex;align-items:center;justify-content:center;background:#0f62fe;color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;padding:4px 9px;line-height:1;">IBM</span>
+    <img class="c-header__brand-image" src="ibm-8-bar.svg" alt="IBM">
   </a>
   <div class="c-header__divider"></div>
   <span class="c-header__name">watsonx Orchestrate</span>
@@ -315,16 +318,18 @@
   </button>
 </header>
 
-<nav class="c-sidenav">
+<nav class="c-sidenav" id="bootcamp-sidebar" aria-label="Laboratórios e materiais">
   <div class="c-sidenav__section-title">Visão Geral</div>
   <a class="c-sidenav__item" href="index.html">Introdução</a>
   <div class="c-sidenav__section-title">Governança de Agentes</div>
+  <a class="c-sidenav__item" href="lab00.html"><span class="lab-num">Lab 00</span>Conhecendo a plataforma</a>
   <a class="c-sidenav__item" href="lab1.html"><span class="lab-num">Lab 1</span>Data Poisoning</a>
   <a class="c-sidenav__item" href="lab2.html"><span class="lab-num">Lab 2</span>Agentes Externos</a>
   <a class="c-sidenav__item" href="lab3.html"><span class="lab-num">Lab 3</span>Controles</a>
   <a class="c-sidenav__item" href="lab4.html"><span class="lab-num">Lab 4</span>Avaliação de Agentes</a>
   <a class="c-sidenav__item" href="lab5.html"><span class="lab-num">Lab 5</span>Debugging</a>
-  <a class="c-sidenav__item" href="lab6.html"><span class="lab-num">Lab 6</span>Control Plane</a>
+  <a class="c-sidenav__item" href="lab6.html"><span class="lab-num">Lab 6</span>Versionamento e Deploy</a>
+  <a class="c-sidenav__item" href="lab7.html"><span class="lab-num">Lab 7</span>Control Plane</a>
   <div class="c-sidenav__section-title">Construindo Workflows</div>
   <a class="c-sidenav__item" href="lab-workflow-1.html"><span class="lab-num">WF 1</span>Construindo Workflows</a>
   <a class="c-sidenav__item" href="lab-workflow-2.html"><span class="lab-num">WF 2</span>Mensagens &amp; Ramificações</a>

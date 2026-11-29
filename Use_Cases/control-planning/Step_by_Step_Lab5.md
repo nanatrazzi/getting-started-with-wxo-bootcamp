@@ -2,411 +2,232 @@
 
 ## Visão Geral
 
-Quando um agente responde de maneira inesperada, a pergunta que importa não é o que ele respondeu, e sim **por que** ele chegou até ali. 
+Quando um agente responde de maneira inesperada, a pergunta que importa não é o que ele respondeu, e sim **por que** ele chegou até ali.
 
-O modo de debug do **watsonx Orchestrate** registra cada passo da execução, mostrando o caminho percorrido no fluxo e expondo os dados brutos que trafegaram entre o usuário, o modelo, os agentes e as bases de conhecimento.
+O modo de debug do **watsonx Orchestrate** registra cada passo da execução, mostra o caminho percorrido no fluxo e expõe os dados brutos que trafegaram entre o usuário, os controles, o modelo, os agentes e as bases de conhecimento.
 
 Neste laboratório o cenário é **multiagente**:
 
 ```
-Usuário → Assistente de Compra de Veículos (Agente orquestrador)
-              └─→ Agente de suporte ao revendedor (Colaborador)
-                      └─→ Catálogo de Carro com preços (Knowledge base)
+Usuário → Assistente de Compra de Veículos (agente orquestrador)
+              ├─→ Agente de Busca (colaborador)
+              └─→ Agente de suporte ao revendedor (colaborador)
+                      └─→ Catálogo de Carro com preços (base de conhecimento)
 ```
 
-São três camadas de decisão, e o debug é o que permite enxergar todas elas.
+O orquestrador tem dois colaboradores, mas a pergunta deste lab só precisa de um deles. O debug mostra qual caminho foi seguido, qual ficou de fora e por quê.
 
-**O que você vai fazer:**
+**O que você vai fazer nesse Lab**
 
-- Reproduzir uma interação no Draft Preview e ler o raciocínio direto no chat;
-- Abrir a janela de Debug a partir da própria resposta;
-- Percorrer a linha do tempo passo a passo, incluindo os passos aninhados no colaborador;
-- Ler variáveis de entrada e saída de cada nó e as propriedades de cada agente;
-- Interpretar o log em JSON e alternar entre as visualizações do fluxo.
+
+![Aba Evaluate do Agente de Busca com a seta de voltar destacada](../../Assets_for_BuildBooks/labs/lab05/lab05_00.png)
 
 ## Índice
 
 - [Debug com watsonx Orchestrate](#debug-com-watsonx-orchestrate)
   - [Visão Geral](#visão-geral)
   - [Índice](#índice)
-  - [Passo 1: Reproduza a conversa](#passo-1-reproduza-a-conversa)
-  - [Passo 3: Abra a janela de Debug](#passo-3-abra-a-janela-de-debug)
-  - [Passo 4: Os controles da barra superior](#passo-4-os-controles-da-barra-superior)
-  - [Passo 5: O passo User input](#passo-5-o-passo-user-input)
-  - [Passo 6: Decisão de roteamento com Agente orquestrador](#passo-6-decisão-de-roteamento-com-agente-orquestrador)
-  - [Passo 7: Dentro do colaborador](#passo-7-dentro-do-colaborador)
-  - [Passo 8: A volta para o agente orquestrador](#passo-8-a-volta-para-o-agente-orquestrador)
-  - [Passo 9: O passo Answer](#passo-9-o-passo-answer)
-  - [Passo 10: Ajuste o espaço de trabalho](#passo-10-ajuste-o-espaço-de-trabalho)
+  - [Passo 1: Abra o Assistente de Compra de Veículos](#passo-1-abra-o-assistente-de-compra-de-veículos)
+  - [Passo 2: Envie a pergunta e abra o Debug](#passo-2-envie-a-pergunta-e-abra-o-debug)
+  - [Passo 3: Conheça a janela de Debug](#passo-3-conheça-a-janela-de-debug)
+  - [Passo 4: Use a barra de ferramentas](#passo-4-use-a-barra-de-ferramentas)
+  - [Passo 5: As propriedades do colaborador](#passo-5-as-propriedades-do-colaborador)
+  - [Passo 6: Ajuste o espaço de trabalho](#passo-6-ajuste-o-espaço-de-trabalho)
+  - [Passo 7: Base de conhecimento, guidelines e modelo](#passo-7-base-de-conhecimento-guidelines-e-modelo)
+  - [Passo 8: Entrada e saída do colaborador](#passo-8-entrada-e-saída-do-colaborador)
+  - [Passo 9: O log detalhado (Node logs)](#passo-9-o-log-detalhado-node-logs)
   - [Resumo](#resumo)
   - [Sou desenvolvedor e quero me aprofundar no watsonx Orchestrate](#sou-desenvolvedor-e-quero-me-aprofundar-no-watsonx-orchestrate)
   - [Próximos Passos](#próximos-passos)
 
 ---
 
-## Passo 1: Reproduza a conversa
+## Passo 1: Abra o Assistente de Compra de Veículos
 
-Na tela `Build agents and tools`, clique no card **Assistente de Compra de Veículos**.
+Se você acabou de concluir o Lab 4, ainda está na aba **Evaluate** do **Agente de Busca**. Clique na seta de voltar (**←**), ao lado do nome do agente.
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_01.png)
+![Aba Evaluate do Agente de Busca com a seta de voltar destacada](../../Assets_for_BuildBooks/labs/lab05/lab05_01.png)
 
-Envie a pergunta `qual o carro mais caro que vcs tem?`
+Na tela **Build agents and tools**, clique no card **Assistente de Compra de Veículos**.
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_03.png)
+![Card do Assistente de Compra de Veículos na lista de agentes](../../Assets_for_BuildBooks/labs/lab05/lab05_02.png)
 
-Leia a resposta
+O agente abre na aba **Build** > **Behavior**. Antes de testar, repare em dois pontos que voltarão a aparecer no debug:
 
-- **Veículo:** Porsche 911 Carrera GTS (ID VEH-004)
-- **Valor:** R$ 776.974,10
-- **Abaixo da resposta:** 4 ícones → positivo, negativo, copiar e **joaninha** (debug)
+- **Model:** `GPT-OSS 120B — OpenAI (via Groq)`
+- **Instructions:** depois da apresentação do agente vem o bloco `# REGRAS DE ROTEAMENTO`, que define para qual colaborador vai cada tipo de pergunta
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_04.png)
+No **Draft Preview**, a faixa **Running in debug mode** indica que a pré-visualização roda em modo de debug, o que habilita o ícone de debug em cada resposta. Digite a pergunta abaixo no campo de mensagem:
 
-Antes de abrir o modo debug, uma parte do diagnóstico já está no próprio chat.
+```
+qual o carro mais caro que vcs tem?
+```
 
-Clique em `Show Reasoning`
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_05.png)
-
-O link vira `Hide Reasoning`
-
-Surgem `Step 1` e `Step 2` → cada um é uma chamada que o agente fez antes de responder
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_06.png)
-
-Expanda o `Step 1` (o roteamento)
-
-| Campo | Conteúdo |
-|---|---|
-| `Tool` | `chat_with_collaborator_agente_de_suporte_ao_revendedor` |
-| `Input` | A pergunta original do usuário, intacta |
-| `Output` | `Transferring to - chat_with_collaborator_agente_de_suporte_ao_revendedor` |
-
-O agente orquestrador não tentou responder. Ele leu a pergunta, reconheceu consulta de catálogo e delegou a missão para outro agente.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_07.png)
-
-Expanda o `Step 2` (a busca na base)
-
-| Campo | Conteúdo |
-|---|---|
-| `Tool` | `Catálogo_de_Carro_com_preços` |
-| `Input` | `{"query": "preço"}` |
-| `Output` | 22 linhas, começando pelo `title` do documento `Catalog_with_prices_clean.pdf` |
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_08.png)
-
-Clique no botão de expansão abaixo da resposta.
-
-- **Arquivo de origem:** `Catalog_with_prices_clean.pdf`
-- **Trecho recuperado:** registro do `VEH-004 Porsche 911 Carrera GTS`, com cor e valor
-- **`View source`:** abre o documento completo
-
-A prova de que a resposta veio da base, e não de conhecimento próprio do modelo. 
-
-**A resposta veio conforme o esperado**.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_09.png)
+![Pergunta digitada no Draft Preview em modo de debug](../../Assets_for_BuildBooks/labs/lab05/lab05_03.png)
 
 ---
 
-## Passo 3: Abra a janela de Debug
+## Passo 2: Envie a pergunta e abra o Debug
 
-O `Show Reasoning` mostra o resumo. Para ver dados brutos, tempos e configurações vigentes, use o debug.
+Envie a mensagem e leia a resposta:
 
-Clique na joaninha (🐞)
+- **Veículo:** Porsche 911 Carrera GTS
+- **Valor:** R$ 776 974,10 (valor convertido do dólar americano)
+- **Fechamento:** uma pergunta de aprofundamento, *"Você tem interesse em algum tipo específico de carro, como desempenho esportivo ou conforto de luxo?"*
+- **Abaixo da resposta:** 4 ícones → positivo, negativo, copiar e **inseto** (debug)
 
-Passe o mouse para confirmar o rótulo `Debug`.
+> [!NOTE]
+> O link **Show Reasoning**, ao lado do nome do agente, mostra um resumo das chamadas feitas antes da resposta. Para ver dados brutos, tempos e configurações, use o debug.
 
-> O modo debug é uma funcionalidade disponível no watsonx Orchestrate, tanto pela interface de usuário (UI) quanto por APIs, destinada exclusivamente a usuários responsáveis pelo desenvolvimento e manutenção de agentes e workflows na plataforma.
->  Usuários finais e clientes não possuem acesso a esse tipo de visão ou funcionalidade por padrão. Esse acesso somente pode ser concedido quando fizer parte do caso de uso definido e mediante as permissões apropriadas e controles de segurança estabelecidos.
+![Resposta do agente com o Porsche 911 Carrera GTS](../../Assets_for_BuildBooks/labs/lab05/lab05_04.png)
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_10.png)
+Passe o mouse sobre o inseto para confirmar o rótulo **Debug** e clique nele.
+
+![Ícone de inseto com o rótulo Debug](../../Assets_for_BuildBooks/labs/lab05/lab05_05.png)
+
+> [!IMPORTANT]
+> O modo debug está disponível no watsonx Orchestrate tanto pela interface (UI) quanto por APIs e é destinado a quem desenvolve e mantém agentes e workflows na plataforma.
+> Usuários finais e clientes não têm acesso a essa visão por padrão. O acesso só pode ser concedido quando fizer parte do caso de uso definido, com as permissões e os controles de segurança apropriados.
+
+---
+
+## Passo 3: Conheça a janela de Debug
+
+A janela **Debug: Assistente de Compra de Veículos** abre por cima da tela de edição do agente.
+
+> [!WARNING]
+> A faixa amarela avisa: *This view shows the latest agent version. It might be different from the version that was used when this run was executed.* As propriedades exibidas são as da versão **atual** do agente. Se alguém editou o agente depois da execução, o que você lê aqui pode não ser o que valia quando a resposta foi gerada.
 
 **Entendendo a divisão da tela**
 
 | Área | Conteúdo |
 |---|---|
-| Esquerda | `Agent flow` — mapa de todos os nós do agente |
-| Direita | `Execution timeline`, `Variables` e `Node properties` |
+| Esquerda | `Agent flow`: mapa dos nós do agente, com o seletor `Legends` no rodapé e o minimapa com zoom (`+`, `−`, ajustar à tela) no canto |
+| Direita | Barra de ferramentas, `Execution timeline`, `Variables` e `Node properties` |
+| Canto superior direito | `X` (**Close**): fecha o debug e volta para a tela do agente |
 
 **Estrutura visível no canvas:**
 
-- `Assistente de Compra de Veículos` → Modelo
-- `Assistente de Compra de Veículos` → Colaborador `Agente de Busca`
-- `Assistente de Compra de Veículos` → Colaborador `Agente de suporte ao revendedor` → base `Catálogo de Carro com preços`
-- Nós de `Answer` em cada ramo
+- `User input` → `Assistente de Comp...` (`AGENT`)
+- O orquestrador se liga a um nó de modelo `groq/openai/gpt-os...` (`LLM`), aos dois colaboradores e a um nó `Answer`
+- `Agente de Busca` (`AGENT` + `COLLAB`) → modelo e `Answer`
+- `Agente de suporte a...` (`AGENT` + `COLLAB`) → modelo, base `Catálogo de Carro c...` (`KNOWLEDGE`) e `Answer`
 
-**Resumo da execução: 9 passos / 5ms**
+**Etiquetas dos nós:** `AGENT` é um agente; `COLLAB` marca o agente que atua como colaborador; `LLM` é uma chamada ao modelo; `KNOWLEDGE` é uma base de conhecimento; `ANSWER` é o nó de resposta final.
 
-| # | Passo | Tempo |
+**A linha do tempo: 28 passos em 8.027s**
+
+O passo `User input` vem selecionado, e o bloco `Variables` > `Summary` mostra a pergunta: `qual o carro mais caro que vcs tem?`. Abaixo dele aparecem os primeiros passos:
+
+| Passo | Tempo | O que representa |
 |---|---|---|
-| 1 | `User input` | — |
-| 2 | `Agent` · `Model invoked` · Agent reasoning | 0.75ms |
-| 3 | `Collaborator: Agente de suporte ao revendedor` | **3.15ms** |
-| 4 | `Agent` · `Model invoked` · Agent processing | 0.75ms |
-| 5 | `Answer` | 0.00ms |
+| `POST /orchestrate/runs` | 860 | A chamada que inicia a execução |
+| `POST /v1/controls/enforce/:tenantID` → `Controls.execute` | 6 → 0 | A verificação dos controles do tenant, como o PII Filter criado no Lab 3, antes de a mensagem chegar ao agente |
+| `LangGraph` | 6452 | A execução do agente |
+| `Agent Reasoning` | 1537 | O orquestrador decide o que fazer com a pergunta |
+| `WatsonxChatModel.chat` (`Model invoked`) | 539 | A chamada ao modelo: *Calling openai/gpt-oss-120b for reasoning* |
+| `POST /v1/chat/completions` | 201 | A requisição HTTP ao modelo |
+| `Preparing collaborator call: chat_with_collabo...` | 54 | A preparação da chamada ao colaborador |
+| `Calling collaborator: chat_with_collaborator_a...` | 1 | O disparo da chamada |
 
-> **Onde investigar primeiro:** os 3.15ms concentrados no colaborador indicam onde está o trabalho pesado.
+> [!NOTE]
+> Os tempos de cada passo aparecem com o sufixo `s`, mas estão em **milissegundos**: compare com o total de `8.027s` no topo da linha do tempo. No Passo 9 você confirma isso pelo próprio log.
 
-Abra o seletor `Legends`, no rodapé do canvas.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_11.png)
-
-**Aprenda a ler o diagrama**
-
-**Tipos de nó:**
-
-| Nó | Papel |
-|---|---|
-| `User input` | Ponto de entrada da conversa |
-| `Agent` | Orquestra as tarefas |
-| `LLM` | Chamada ao modelo de linguagem |
-| `Tool` | Função externa |
-| `API` | Endpoint HTTP ou REST |
-| `Knowledge base` | Busca por recuperação |
-| `Workflow` | Processo de várias etapas |
-| `Answer` | Nó de resposta final |
-
-**Estados do nó:**
-
-- `Not yet executed` — Ainda não executado
-- `Used in the execution` — Participou desta execução
-- `Current active node` — Nó selecionado agora
-
-**Tipos de conexão:**
-
-- `Agent flow` — Ligação estrutural do agente
-- `Current taken path` — Caminho realmente percorrido nesta execução
-- `Not used in this execution` — Ligações que ficaram de fora
-
-**Etiquetas:**
-
-- `COLLAB` — Marca um agente colaborador
-- Ícone de camadas — O nó tem nós filhos
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_12.png)
+![Janela de Debug com o Agent flow e a linha do tempo](../../Assets_for_BuildBooks/labs/lab05/lab05_06.png)
 
 ---
 
-## Passo 4: Os controles da barra superior
+## Passo 4: Use a barra de ferramentas
 
-**1. Restart (`⌘ + R`)**
+A barra acima da linha do tempo reúne as setas de navegação (`<`, `>`, `∨`, `∧`) e quatro botões de visualização.
 
-Reinicia a leitura do rastreamento e volta a seleção para o primeiro passo.
+**4.1 — Restart (`⌘ + R`)**
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_13.png)
+Volta a seleção para o primeiro passo da linha do tempo.
 
-**2. `Highlight all nodes used in this run`**
+![Botão Restart com o atalho ⌘ + R](../../Assets_for_BuildBooks/labs/lab05/lab05_07.png)
 
-Destaca no diagrama todos os nós que participaram da execução.
+**4.2 — Highlight all nodes used in this run**
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_14.png)
+Realça no diagrama os nós que participaram da execução.
 
-Com o realce ativo:
+![Botão Highlight all nodes used in this run](../../Assets_for_BuildBooks/labs/lab05/lab05_08.png)
 
-- **Realçados:** `Agente de suporte ao revendedor`, o modelo e a base `Catálogo de Carro com preços`
-- **Apagado:** `Agente de Busca` — Existe no agente, mas não foi acionado nesta conversa
+Clique no botão. Ele fica marcado (fundo cinza) e o canvas entra no modo de realce: os nós ficam esmaecidos, e o destaque passa a acompanhar o caminho da execução conforme você avança pelos passos.
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_15.png)
+![Canvas em modo de realce, com os nós esmaecidos](../../Assets_for_BuildBooks/labs/lab05/lab05_09.png)
 
-**3 — Visão limpa (terceiro ícone)**
+**4.3 — Ocultar os nós não usados**
 
-Remove do canvas tudo que não participou da execução. Sobram apenas:
+Clique no terceiro botão. O canvas passa a mostrar só os nós que participaram da execução e os desenha à medida que você avança pela linha do tempo. Com `User input` selecionado, aparece apenas o nó de entrada.
 
-- `User input`
-- Supervisor (Agente orquestrador)
-- Colaborador
-- Nós de modelo
-- Base de conhecimento
-- Nós de `Answer`
+O rótulo do botão passa a ser **Show unused nodes**: é por ele que você traz o mapa completo de volta.
 
-> **Quando usar:** Em agentes com muitos colaboradores e ferramentas, elimina o ruído e deixa o caminho real evidente.
+![Canvas com apenas o nó User input e o rótulo Show unused nodes](../../Assets_for_BuildBooks/labs/lab05/lab05_10.png)
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_16.png)
+Avance com a seta `>`. A seleção vai para `Controls.execute` e o canvas desenha o caminho usado:
 
-**Setas de navegação (`⌘⇧→`)**
+- O `Assistente de Comp...` aparece em destaque, ligado ao `User input` por uma linha tracejada
+- O ramo do `Agente de suporte a...` aparece com o modelo, a base `Catálogo de Carro c...` e o `Answer`
+- **O `Agente de Busca` sumiu:** ele existe no agente, mas não foi acionado nesta conversa
 
-Percorrem os passos em ordem, sem precisar clicar na linha do tempo.
+O bloco `Variables` ganha a aba `Node logs`. Para `Controls.execute`, o `Summary` informa `No summary information available for this step`.
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_17.png)
+![Canvas com apenas os nós usados e o passo Controls.execute selecionado](../../Assets_for_BuildBooks/labs/lab05/lab05_11.png)
 
----
+**4.4 — Navegue até o colaborador**
 
-## Passo 5: O passo User input
+Use as setas para percorrer a linha do tempo e recolha os grupos que já leu com a seta ao lado de cada nome. Selecione **`Collaborator: Agente de suporte ao revendedor`** (4526).
 
-Clique no primeiro passo da linha do tempo. O nó correspondente acende no canvas.
+- **No canvas:** o caminho tracejado vai do `User input` ao orquestrador e dele ao `Agente de suporte a...`, e os dois aparecem em destaque
+- **Na linha do tempo:** depois do colaborador vêm `Answer` (2, *Preparing answer*) e uma nova verificação de controles (`POST /v1/controls/enforce/:tenantID` → `Controls.execute`), agora na saída
+- **Em `Summary`:** `Input request` traz a pergunta e `Output response` traz a resposta do colaborador
 
-**5.1 — Aba `Input`**
+> **Onde investigar primeiro:** o colaborador sozinho consumiu 4526 ms dos 8.027s da execução. É ali que está o trabalho pesado.
 
-| Campo | Valor |
-|---|---|
-| `Request` | `qual o carro mais caro que vcs tem?` |
-| `Message` | `qual o carro mais caro que vcs tem?` |
+![Passo Collaborator: Agente de suporte ao revendedor selecionado](../../Assets_for_BuildBooks/labs/lab05/lab05_12.png)
 
-> **Por que são iguais:** nesse ponto ainda não houve processamento. O que entrou é exatamente o que o usuário digitou.
+**4.5 — Download trace data**
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_18.png)
+O último botão baixa os dados do rastreamento, para você analisar fora da ferramenta ou anexar a uma investigação.
 
-**5.2 — Aba `Output`**
+![Botão Download trace data](../../Assets_for_BuildBooks/labs/lab05/lab05_13.png)
 
-- `No output information available for this step`
+Repare que o botão **Show unused nodes** continua marcado: o canvas segue mostrando só o caminho usado. Clique nele quando quiser ver de novo o mapa completo, com o `Agente de Busca`.
 
-> **Esperado:** o nó de entrada só recebe a mensagem e repassa adiante.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_19.png)
-
-**5.3 — Aba `Node logs` (cabeçalho do span)**
-
-| Campo | Valor | O que indica |
-|---|---|---|
-| `stepIndex` | `0` | Primeiro passo da execução |
-| `spanId` | `__user_input__` | Identificador do nó |
-| `operationName` | `user_input` | Tipo de operação |
-| `parentSpanId` | `null` | Não tem passo pai |
-| `parentAgentId` | `c649b05f-...` | ID do Assistente de Compra de Veículos |
-| `depth` | `0` | Nível principal, sem aninhamento |
-| `isCollaboratorNode` | `false` | Não é nó de colaborador |
-| `collaboratorId` | `null` | Nenhum colaborador envolvido |
-
-> O botão `Raw`, no canto direito, alterna entre a versão formatada e o JSON puro.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_20.png)
-
-**5.4 — Clique em `Show more` (corpo do span)**
-
-| Campo | Valor | O que indica |
-|---|---|---|
-| `duration` | `0` | Passo instantâneo |
-| `hasModelCall` | `false` | Nenhuma chamada ao modelo saiu daqui |
-| `input` | `{message: ...}` | Mensagem original |
-| `output` | `null` | Não produziu saída |
-| `status` | `success` | Executou sem erro |
-| `graphNodeIds` | `[]` | Não gerou passos filhos |
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_21.png)
+![Botão Show unused nodes ainda marcado](../../Assets_for_BuildBooks/labs/lab05/lab05_14.png)
 
 ---
 
-## Passo 6: Decisão de roteamento com Agente orquestrador
+## Passo 5: As propriedades do colaborador
 
-Avance para o segundo passo: `Agent` · `Model invoked` · **Agent reasoning**. É aqui que o agente orquestrador decide o que fazer com a pergunta.
+Com o passo do colaborador selecionado, arraste para cima o divisor (as reticências `...`) entre a linha do tempo e o bloco `Variables`. A linha do tempo encolhe, ganha barra de rolagem própria e sobra espaço para o resto:
 
-**6.1 — Aba `Summary` (o campo mais revelador)**
-
-| Campo | Conteúdo |
-|---|---|
-| `Input request` | A pergunta do usuário |
-| `Output response` | O raciocínio do modelo: identifica a pergunta como consulta de catálogo sobre preço e decide rotear para o agente de suporte ao revendedor |
-
-> **Leitura:** este texto é a resposta direta para *"por que ele chamou esse colaborador e não o outro"*.
-
-**No canvas:** o caminho tracejado sai do `User input`, passa pelo agente orquestrador e chega ao nó `groq/openai/gpt-oss`.
-
-**Node properties ganha 4 abas:** `About` · `Collaborators` · `Guidelines` · `LLM Model`
+- **`Summary`:** o `Output response` mostra a resposta completa do colaborador, com o Porsche, o valor e a pergunta de aprofundamento
+- **`Node properties`:** quatro abas, `About` · `Knowledge Base` · `Guidelines` · `LLM Model`
 
 Em `About`:
 
-- `Name`: `Untitled_Agent_1_0690we`
-- `Display name`: `Assistente de Compra de Veículos`
-- `Description` e `Instructions` vigentes
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_22.png)
-
-**6.2 — Role o painel e leia as instruções na íntegra**
-
-- Bloco `# REGRAS DE ROTEAMENTO`
-- Primeira regra: `## 1. CONSULTAS SOBRE CATÁLOGO → Agente de suporte ao revendedor`
-- Seguida da lista de situações que devem ser encaminhadas
-
-> **A comparação que importa:** coloque lado a lado o raciocínio do `Summary` e essa regra. Quando o roteamento sai errado, é isso que revela se o problema está na **instrução mal escrita** ou na **interpretação do modelo**.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_23.png)
-
-**6.3 — Aba `Collaborators`**
-
-Lista os dois agentes registrados: `Agente de Busca` e `Agente de suporte ao revendedor`.
-
-Para o selecionado, mostra:
-
-- `Id`, `Tenant ID`, `Workspace ID`
-- `Name` (nome interno), `Description`, `Instructions`
-
-> **Para que serve:** conferir se o colaborador que deveria ter sido chamado está disponível e com que instruções ele opera.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_24.png)
-
-**6.4 — Campos de auditoria e ambiente**
-
-| Bloco | Campos |
+| Campo | Valor |
 |---|---|
-| Auditoria | `Created by`, `Created on`, `Updated by`, `Updated at` |
-| `Environments` | Ambiente `Draft`, com `Id`, `Name` e estado da integração |
+| `Name` | `Untitled_Agent_1_8792mN` (nome interno) |
+| `Display name` | `Agente de suporte ao revendedor` |
+| `Description` | Responde a perguntas e qualifica vendas para a concessionária, usando bases de conhecimento internas e externas |
+| `Instructions` | Começam com *"Você é um Agente Virtual de Vendas da ABC Automóveis"* |
 
-> **Para que serve:** Checar se alguém alterou o agente entre a execução e a investigação.
+![Summary do colaborador e aba About em Node properties](../../Assets_for_BuildBooks/labs/lab05/lab05_15.png)
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_25.png)
+Recolha o bloco `Variables` (seta ao lado do nome) para ler as instruções com mais espaço:
 
-**6.5 — `Agent mapping` e `Additional properties`**
+- **Objetivo:** auxiliar clientes com informações claras, precisas e úteis para a decisão de compra
+- **Bloco `# FONTE DE CONHECIMENTO`:** usar **exclusivamente** a base "Catálogo de Carros com Preços", não inventar preços, versões ou disponibilidade, avisar quando o dado não existir e nunca fazer suposições
 
-| Bloco | Campos |
-|---|---|
-| `Agent mapping` | `Hidden`, `Display name` que o agente orquestrador enxerga |
-| `Additional properties` | `Context access enabled`, `Hide reasoning`, `Sync tool flow interrupt`, `Restrictions`, `Bundled` |
+![Instruções do colaborador com o bloco FONTE DE CONHECIMENTO](../../Assets_for_BuildBooks/labs/lab05/lab05_16.png)
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_26.png)
+Role até o fim das propriedades:
 
-**6.6 — `Chat with docs` (configuração de recuperação)**
-
-- `Enabled`
-- Suporte a documento completo
-- `Vector index`
-- `Generation`
-- `Query rewrite`
-- `Confidence thresholds`
-- `Citations`
-- `HAP filtering`
-- `Query source` — quem monta a consulta
-- `Agent query description` — orienta a busca na base
-
-> **Quando o agente busca a coisa errada na base, a explicação costuma estar aqui.**
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_27.png)
-
-**6.7 — Fim do painel**
-
-Últimos interruptores: `Memory enabled` e `Is schedulable`.
-
-> **Dica de diagnóstico:** quando um agente parece ignorar o contexto de mensagens anteriores, é aqui que se descobre que a memória simplesmente não estava ligada.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_28.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_29.png)
-
----
-
-## Passo 7: Dentro do colaborador
-
-**7.1 — Expanda o `Collaborator: Agente de suporte ao revendedor`**
-
-Clique na seta à direita do nome. Quatro subpassos aparecem indentados:
-
-| # | Subpasso | Tempo | O que faz |
-|---|---|---|---|
-| 1 | `Agent` · Agent reasoning | 0.72ms | O colaborador decide o que fazer |
-| 2 | `Knowledge: Catálogo de Carro com preços` | 1.33ms | `Searching knowledge base for relevant information` |
-| 3 | `Agent` · Agent processing | 0.77ms | Redige a resposta com o que foi recuperado |
-| 4 | `Answer` | 0.01ms | Prepara a devolução para o agente orquestrador |
-
-**Node properties do colaborador:**
-
-- `Display name`: `Agente de suporte ao revendedor`
-- `Description`: responde perguntas e qualifica vendas para a concessionária
-- `Instructions`: abrem com *"Você é um Agente Virtual de Vendas da ABC Automóveis"*
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_30.png)
-
-**7.2 — Role até o fim das propriedades**
+- A regra de fazer **no máximo UMA pergunta de aprofundamento** depois de responder, com exemplos
+- O bloco `# RESTRIÇÕES`: não inventar, não citar processos presenciais fora da base, não afirmar estoque sem informação explícita e responder somente em Português do Brasil
 
 | Campo | Valor |
 |---|---|
@@ -416,263 +237,181 @@ Clique na seta à direita do nome. Quatro subpassos aparecem indentados:
 | `Node type` | **`Collaborator`** |
 | `Agent type` | `native` |
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_31.png)
+> **Ligando comportamento e instrução:** a pergunta que fecha a resposta (*"Você tem interesse em algum tipo específico de carro...?"*) não é improviso do modelo. Ela vem da regra de fazer uma pergunta de aprofundamento. Quando um comportamento surpreende, confira primeiro se ele foi pedido nas instruções.
 
-**7.3 — Subpasso 1: `Agent reasoning` do colaborador**
+> [!TIP]
+> Quando um agente parece ignorar o contexto de mensagens anteriores, confira o `Memory enabled`. É aqui que se descobre que a memória simplesmente não estava ligada.
 
-- **No canvas:** acende o nó de modelo pendurado no **colaborador**, não mais o do agente orquestrador
-- **Instruções:** trecho final inclui a diretriz de responder somente em Português do Brasil
-- **`Node type`:** volta a ser `Agent`
-
-> **Diferença:** o passo anterior era o colaborador como *entidade*; este é o colaborador *em execução*.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_32.png)
-
-**7.4 — Subpasso 2: `Knowledge: Catálogo de Carro com preços`**
-
-| Campo | Valor |
-|---|---|
-| `Display name` | `Catálogo de Carro com preços` |
-| `Node type` | `Knowledge` |
-| `Created by` | `IBMid-691000KKI2` |
-| `Updated at` | Data da última atualização da base |
-
-> **Amarrando as pontas:** esses 1.33ms são o momento em que o `{"query": "preço"}` do Passo 2 foi executado contra o índice.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_33.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_34.png)
-
-**7.5 — Subpasso 3: `Agent processing` (0.77ms)**
-
-- Segunda passagem pelo modelo dentro do colaborador, agora **com o conteúdo recuperado em mãos**
-- Instruções mostram o bloco `# FONTE DE CONHECIMENTO` — o trecho que orienta como usar o material recuperado
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_35.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_36.png)
-
-**7.6 — Subpasso 4: `Answer` do colaborador (0.01ms)**
-
-- O nó acende no ramo do colaborador
-- `Node type`: `Answer`
-
-> **O que ele faz:** nada de reescrita. Só empacota o que o `Agent processing` produziu e devolve para quem chamou.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_37.png)
+![Fim das instruções e campos Memory enabled, Agent style e Node type](../../Assets_for_BuildBooks/labs/lab05/lab05_17.png)
 
 ---
 
-## Passo 8: A volta para o agente orquestrador
+## Passo 6: Ajuste o espaço de trabalho
 
-Volte ao nível principal e selecione o quarto passo: `Agent` · **Agent processing** (0.75ms).
+Passe o mouse sobre o círculo com a seta, na divisa entre o `Agent flow` e o painel da direita. O rótulo é **Collapse**. Clique nele.
 
-- **No canvas:** o caminho tracejado sai do colaborador e volta para o orquestrador, que passa mais uma vez pelo modelo antes de encerrar
-- **Node properties:** voltam a ser as do `Assistente de Compra de Veículos`
+![Alça Collapse entre o canvas e o painel](../../Assets_for_BuildBooks/labs/lab05/lab05_18.png)
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_38.png)
+O painel da direita se recolhe e o canvas ocupa a largura toda. A barra de ferramentas passa a flutuar no canto superior direito do diagrama, com uma alça (`⠿`) para reposicioná-la.
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_39.png)
+> **Quando usar:** em agentes com muitos colaboradores e ferramentas, quando o diagrama for mais importante que os logs.
 
-**8.1 — Aba `Input` — o achado mais importante do laboratório**
+![Canvas em largura total com a barra de ferramentas flutuante](../../Assets_for_BuildBooks/labs/lab05/lab05_19.png)
 
-O campo `Request` traz:
+Para trazer o painel de volta, clique no círculo na borda direita. O rótulo é **Expand**.
 
-- `thread_id` da conversa
-- A mensagem que **o colaborador devolveu**: Porsche 911 Carrera GTS, o valor, e uma pergunta de follow-up sobre o tipo de carro de interesse
+![Botão Expand na borda direita do canvas](../../Assets_for_BuildBooks/labs/lab05/lab05_20.png)
 
-**Compare com o que o usuário viu no chat:**
+---
 
-| Camada | Fecho da mensagem |
-|---|---|
-| Colaborador | *"Você tem interesse em algum tipo de carro específico, como esportivo, utilitário ou familiar?"* |
-| Agente orquestrador (entregue ao usuário) | *"Caso queira saber mais detalhes sobre ele ou comparar com outros modelos, estou à disposição!"* |
+## Passo 7: Base de conhecimento, guidelines e modelo
 
-> O que chega ao usuário **não é necessariamente** o que o colaborador escreveu. Quando o tom ou o conteúdo final destoam do esperado, é aqui que se descobre em qual camada a alteração aconteceu.
+Volte às abas de `Node properties` do colaborador.
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_40.png)
-
-**8.2 — Contexto da chamada**
-
-| Campo | Valor | O que indica |
-|---|---|---|
-| `Async flag` | `false` | Execução síncrona |
-| `In async execution` | `0` | Nenhuma execução assíncrona em curso |
-| `Is Collaborator` | `false` | Quem processa agora é o **agente principal** |
-| `Use supervisor interrupt handoff` | `false` | Não houve transferência para agente orquestrador externo |
-| `Agent depth` | `1` | Nível do agente na hierarquia |
-| `Code act is question` | `false` | — |
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_41.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_42.png)
-
-**8.3 — Node properties (segundo turno do Agente orquestrador)**
-
-As mesmas abas do `Agent reasoning`. Em `About`:
+**7.1 — Aba `Knowledge Base`**
 
 | Campo | Valor |
 |---|---|
-| `Name` | `Untitled_Agent_1_0690we` |
-| `Display name` | `Assistente de Compra de Veículos` |
-| `Chat with doc` | `Disabled` |
-| `Memory enabled` | `Disabled` |
-| `Agent style` | `React_intrinsic` |
-| `Node type` | `Agent` |
+| `Name` | `Cat_logo_de_Carro_com_pre_os_6747KA` |
+| `Display name` | `Catálogo de Carro com preços` |
+| `Description` | Informações sobre vários carros, com especificações e preços |
+| `Created by` | `IBMid-691000KKI2` |
+| `Updated at` | `2026-10-30T14:33:41.762848Z` |
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_43.png)
+- O nome interno troca os caracteres acentuados (`á`, `ç`) por `_`
+- O `Updated at` diz quando a base mudou pela última vez. No Passo 9 você compara essa data com o horário da execução
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_44.png)
+> **Detalhe que o debug revela:** as instruções do colaborador citam "Catálogo de Carros com Preços", mas a base se chama "Catálogo de Carro com preços". Nesta execução a diferença não atrapalhou, porque a resposta veio do catálogo. Quando a busca falha, é esse tipo de divergência que vale conferir.
 
-**8.4 — Aba `Collaborators`**
+![Aba Knowledge Base com os dados do catálogo](../../Assets_for_BuildBooks/labs/lab05/lab05_21.png)
 
-A mesma lista de dois agentes, com identificadores, nomes internos, descrições e instruções.
+**7.2 — Aba `Guidelines`**
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_45.png)
+`No guidelines configured`: o comportamento do colaborador vem só das instruções.
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_46.png)
+![Aba Guidelines sem guidelines configuradas](../../Assets_for_BuildBooks/labs/lab05/lab05_22.png)
 
-**8.5 — Bloco `Collaborators: 1 item`**
-
-| Campo | Valor |
-|---|---|
-| `LLM` | `groq/openai/gpt-oss-120b` |
-| `Style` | `react_intrinsic` |
-| `Created by` / `Created on` | Campos de auditoria |
-
-> Um agente colaborador pode rodar em um **modelo diferente** do agente orquestrador. Isso explica diferenças de comportamento entre as camadas.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_47.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_48.png)
-
-**8.6 — Demais blocos**
-
-Na sequência aparecem: `Environments` (Draft) · `Agent mapping` · `Chat with docs` · `Additional properties` (`Restrictions`, `Bundled`, `Memory enabled`, `Is schedulable`).
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_49.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_50.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_51.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_52.png)
-
-**8.7 — Aba `Output`**
-
-O campo `Response` traz a resposta **já reescrita pelo agente orquestrador**, palavra por palavra igual à que apareceu no Draft Preview.
-
-> **O ciclo se fecha:** entrou o texto do agente colaborador, saiu o texto do usuário.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_53.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_54.png)
-
-**8.8 — Aba `LLM Model`**
+**7.3 — Aba `LLM Model`**
 
 | Campo | Valor |
 |---|---|
 | `Id` | `groq/openai/gpt-oss-120b` |
 | `Label` | `GPT-OSS 120B — OpenAI (via Groq)` |
+| `Description` | Modelo open-weight da OpenAI para raciocínio, tarefas agênticas e usos variados de desenvolvimento |
 | `Type` | `Groq` |
 | `Tags` | 3 itens |
 
+O colaborador usa o mesmo modelo do orquestrador, visto no Passo 1. Isso não é obrigatório: cada agente pode rodar em um modelo diferente, o que explica diferenças de comportamento entre as camadas. Esta aba é onde você confirma qual modelo respondeu em cada uma.
 
-> O watsonx Orchestrate não faz cobrança por token e sim por **MAUs** (Monthly Active Users).
-> Saiba mais sobre MAUs [nesta documentação](https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=entitlements-licenses-cloud) ou com o time comercial responsável pela sua conta.
+![Aba LLM Model com o modelo GPT-OSS 120B](../../Assets_for_BuildBooks/labs/lab05/lab05_23.png)
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_55.png)
+Expanda **Tags: 3 items**: `groq`, `recommended` e `default`.
+
+![Tags do modelo expandidas](../../Assets_for_BuildBooks/labs/lab05/lab05_24.png)
 
 ---
 
-## Passo 9: O passo Answer
+## Passo 8: Entrada e saída do colaborador
 
-Selecione o último passo da linha do tempo: `Answer` (0.00ms). O nó acende no fim do caminho tracejado.
+Reabra o bloco `Variables`.
 
-**9.1 — Aba `Summary`**
-
-- `Input request` traz **exatamente** o mesmo texto que o usuário recebeu
-
-> **Ponto central:** o nó de resposta não reescreve nada. Ele entrega o que o passo anterior produziu.
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_56.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_57.png)
-
-**9.2 — Aba `Input`**
-
-- `Request` completo
-- Os mesmos indicadores de execução: `Async flag`, `In async execution`, `Is Collaborator`, `Use supervisor interrupt handoff`, `Agent depth`, `Code act is question`
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_58.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_59.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_60.png)
-
-**9.3 — Aba `Output`**
-
-- `Response` repete a resposta final, a mesma vista no Draft Preview
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_61.png)
-
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_62.png)
-
-**9.4 — Aba `Node logs`**
+**8.1 — Aba `Input`**
 
 | Campo | Valor |
 |---|---|
-| `stepIndex` | `7` |
-| `displayIndex` | `8` |
-| `spanId` | `5067dd8b7a8d4bcf` |
-| `operationName` | `answer` |
-| `parentSpanId` | `null` |
+| `Request` | `qual o carro mais caro que vcs tem?` |
+| `Async flag` | `false` |
+| `In async execution` | `0` |
+| `Is Collaborator` | `false` |
+| `Use supervisor interrupt handoff` | `false` |
+| `Agent depth` | `1` |
+| `Code act is question` | `false` |
 
-> **Compare com o `stepIndex 0` do `User input`:** a numeração percorre **todos** os passos, incluindo os aninhados dentro do colaborador.
+- O `Request` é exatamente a pergunta do usuário: o orquestrador repassou a mensagem sem reescrevê-la
+- `Async flag` `false` e `In async execution` `0`: execução síncrona, sem nada rodando em paralelo
+- `Agent depth` `1`: o nível do agente na hierarquia de chamadas
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_63.png)
+![Aba Input do passo do colaborador](../../Assets_for_BuildBooks/labs/lab05/lab05_25.png)
 
-**9.5 — `Show more`**
+**8.2 — Aba `Output`**
 
-Em execuções que passam por base de conhecimento, o span carrega também os **vetores de embedding** usados na recuperação — longas listas de números em ponto flutuante.
+O `Response` traz a resposta do colaborador. Compare com o chat do Passo 2: o texto é **idêntico**. Nesta execução, o orquestrador entregou ao usuário exatamente o que o colaborador escreveu.
 
-- Raramente úteis na leitura manual
-- Explicam por que o span fica tão extenso
-- Use o botão `Raw` para copiar o JSON puro e analisar fora da ferramenta
+> Quando o tom ou o conteúdo final destoam do esperado, compare o `Output` do colaborador com a resposta que chegou ao usuário. É assim que se descobre em qual camada a alteração aconteceu.
+
+![Aba Output com a resposta do colaborador](../../Assets_for_BuildBooks/labs/lab05/lab05_26.png)
 
 ---
 
-## Passo 10: Ajuste o espaço de trabalho
+## Passo 9: O log detalhado (Node logs)
 
-Com spans longos, a tela padrão fica apertada. Dois controles resolvem isso.
+Abra a aba `Node logs`. O `Detailed span` traz o registro completo do passo em JSON. O botão `Raw` alterna entre a versão formatada e o JSON puro, e o ícone de cópia, à direita, copia o conteúdo.
 
-**10.1 — Divisor horizontal (as reticências)**
+**9.1 — Cabeçalho do span**
 
-Fica entre a linha do tempo e o bloco `Variables`. Arraste para cima.
+| Campo | Valor | O que indica |
+|---|---|---|
+| `type` | `CHAIN` | O tipo do span |
+| `environment` | `development` | A execução veio do ambiente de desenvolvimento (Draft Preview) |
+| `startTime` | `2026-10-30T22:53:51.930Z` | O início do passo |
+| `endTime` | `2026-10-30T22:53:56.456Z` | O fim do passo |
+| `name` | `collaborator` | O nome do nó |
+| `metadata.attributes` | IDs de sessão, thread, workspace e usuário, `workflow.name` `react_intrinsic` e o contexto da chamada | A rastreabilidade da execução |
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_64.png)
+> **Amarrando as pontas:**
+> - `endTime` − `startTime` = **4,526 s**, o mesmo `4526` da linha do tempo. É a confirmação de que os tempos por passo estão em milissegundos.
+> - A execução aconteceu às 22:53 (UTC) de 30/10, e a base foi atualizada às 14:33 do mesmo dia. Ou seja, a base não mudou depois da execução.
 
-Resultado:
+> [!WARNING]
+> O contexto da chamada registra dados do usuário, como `wxo_email_id` e `wxo_user_name`. Trate logs copiados ou baixados como informação sensível.
 
-- A linha do tempo encolhe e ganha barra de rolagem própria
-- O `Variables` passa a exibir muito mais conteúdo de uma vez
+![Node logs com o cabeçalho do span em JSON](../../Assets_for_BuildBooks/labs/lab05/lab05_27.png)
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_65.png)
+**9.2 — O histórico de mensagens**
 
-**10.2 — Alça vertical (o círculo no meio da divisão)**
+Role até `messages`. É a conversa que o orquestrador tinha montado até chamar o colaborador:
 
-Fica entre o `Agent flow` e o rastreamento.
+1. A mensagem do usuário (`type: "human"`), com `content` igual à pergunta
+2. A resposta do modelo, com `content` vazio e, em `additional_kwargs`, o raciocínio: **`"reasoning": "We need route to support reseller agent."`**
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_66.png)
+Esse `reasoning` é a resposta mais direta para *"por que ele chamou esse colaborador e não o outro"*.
 
-Resultado:
+> **A comparação que importa:** coloque esse raciocínio lado a lado com as `# REGRAS DE ROTEAMENTO` do orquestrador. Quando o roteamento sai errado, é essa comparação que mostra se o problema está na **instrução mal escrita** ou na **interpretação do modelo**.
 
-- Amplia o painel direito e reduz o canvas
-- **Use quando** a leitura dos logs for mais importante que o diagrama
+![Histórico de mensagens com o raciocínio do roteamento](../../Assets_for_BuildBooks/labs/lab05/lab05_28.png)
 
-> Para encerrar, o `X` no canto superior direito fecha a debug e devolve você à aba `Build`.
+**9.3 — A chamada ao colaborador**
 
-![test](../../Assets_for_BuildBooks/labs/lab05/lab05_67.png)
+| Campo | Valor | O que indica |
+|---|---|---|
+| `x-gateway-provider` | `groq` | O provedor que atendeu a chamada |
+| `x-gateway-retry-attempt-count` / `retry_count` | `0` | Nenhuma nova tentativa |
+| `configured_model` / `actual_model` | Iguais | O gateway usou o modelo configurado, sem trocar por outro |
+| `finish_reason` | `tool_calls` | O modelo parou para chamar uma ferramenta, não para responder |
+| `type` / `name` | `ai` / `Untitled_Agent_1_9587KL` | A mensagem é do modelo, em nome do orquestrador (nome interno) |
+| `tool_calls[0].name` | `chat_with_collaborator_agente_de_suporte_ao_revendedor` | O colaborador escolhido |
+| `tool_calls[0].args.message` | `qual o carro mais caro que vcs tem?` | A pergunta repassada intacta |
+
+![Chamada de ferramenta para o colaborador no log](../../Assets_for_BuildBooks/labs/lab05/lab05_29.png)
+
+**9.4 — Consumo e resultado da transferência**
+
+| Campo | Valor |
+|---|---|
+| `input_tokens` | `804` |
+| `output_tokens` | `58` |
+| `total_tokens` | `862` |
+| `output_token_details.reasoning` | `9` |
+
+Em seguida vem a mensagem da ferramenta (`type: "tool"`), com o `content` `Transferring to - chat_with_collaborator_agente_de_suporte_ao_revendedor` e `status` `success`: a transferência para o colaborador deu certo.
+
+No fim do trecho, o `current_agent_id` é `d2e3593f-5f3a-4d32-8375-6193eaf0465c`, o mesmo ID que aparece na URL do navegador para o Assistente de Compra de Veículos. É assim que se liga o nome interno `Untitled_Agent_1_9587KL` ao agente que você vê na tela.
+
+> [!NOTE]
+> O watsonx Orchestrate não faz cobrança por token e sim por **MAUs** (Monthly Active Users).
+> Saiba mais sobre MAUs [nesta documentação](https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=entitlements-licenses-cloud) ou com o time comercial responsável pela sua conta.
+
+![Consumo de tokens e mensagem de transferência no log](../../Assets_for_BuildBooks/labs/lab05/lab05_30.png)
 
 ---
 
@@ -684,25 +423,24 @@ Você concluiu o laboratório de debug de agentes no watsonx Orchestrate.
 
 **O que você fez:**
 
-- Reproduziu uma resposta no Draft Preview em modo de debug
-- Leu o raciocínio direto no chat pelo `Show Reasoning`
-- Abriu o rastreamento pelo ícone de inseto
-- Percorreu os 9 passos, incluindo os aninhados dentro do colaborador
-- Leu variáveis de entrada e saída de cada nó
-- Comparou o texto do colaborador com o texto final entregue ao usuário
-- Interpretou os spans em JSON e alternou entre as visualizações do fluxo
+- Enviou uma pergunta no Draft Preview em modo de debug e abriu o rastreamento pelo ícone de inseto
+- Leu a linha do tempo de 28 passos, dos controles de entrada à chamada ao colaborador
+- Realçou o caminho percorrido e ocultou os nós que ficaram de fora
+- Conferiu as instruções, a base de conhecimento, as guidelines e o modelo do colaborador
+- Comparou a saída do colaborador com a resposta entregue ao usuário
+- Encontrou no log em JSON o raciocínio do roteamento, a chamada ao colaborador e o consumo de tokens
 
 **O método de investigação em arquitetura multiagente:**
 
 | # | Verificação | Onde olhar |
 |---|---|---|
-| 1 | O roteamento foi para o colaborador esperado? | Canvas com o realce ativado |
-| 2 | Por que o agente orquestrador escolheu esse caminho? | `Output response` do `Agent reasoning` × regras de roteamento |
-| 3 | A busca na base trouxe o conteúdo certo? | Campo `query` e a citação do documento |
-| 4 | A resposta foi alterada na volta? | `Input` do último passo do agente orquestrador × `Output` final |
-| 5 | O modelo e as configurações eram os esperados? | Abas `LLM Model` e `Node properties` de cada camada |
+| 1 | O roteamento foi para o colaborador esperado? | Canvas com os nós não usados ocultos |
+| 2 | Por que o orquestrador escolheu esse caminho? | `reasoning` no `Node logs` × `# REGRAS DE ROTEAMENTO` |
+| 3 | O colaborador tinha as instruções, a base e o modelo esperados? | Abas de `Node properties` |
+| 4 | A resposta foi alterada no caminho? | `Output` do colaborador × resposta no chat |
+| 5 | Onde foi o tempo e quantos tokens foram usados? | Tempos da linha do tempo e `usage_metadata` no log |
 
-Na maioria dos casos o problema aparece em um desses cinco pontos.
+Na maioria dos casos o problema aparece em um desses cinco pontos. Lembre que as propriedades exibidas são as da versão atual do agente.
 
 ---
 
@@ -712,4 +450,4 @@ Todas as operações realizadas também estão disponíveis em uma experiência 
 
 ## Próximos Passos
 
-➜ [Clique aqui para navegar para o próximo lab, Monitoramento em Tempo Real e Control Plane do watsonx Orchestrate](./Step_by_Step_Lab6.md)
+➜ [Clique aqui para navegar para o próximo lab, fazendo Deploy de Agentes com o watsonx Orchestrate](./Step_by_Step_Lab6.md)
