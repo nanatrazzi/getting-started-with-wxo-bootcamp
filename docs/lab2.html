@@ -422,28 +422,118 @@
 </li>
 </ul></nav>
 
-<section id="visao-geral"><h2>Visão Geral</h2><p>Neste laboratório, você vai explorar como conectar e orquestrar múltiplos agentes no <strong>watsonx Orchestrate</strong> para criar experiências mais completas e inteligentes.</p><p>Você vai aprender conceitos fundamentais de arquiteturas multiagentes, integração de um agente externo, descoberta de capacidades e tomada de decisão baseada em contexto, permitindo que cada agente contribua com sua especialidade para resolver as solicitações dos usuários.</p><div class="callout callout--note"><div><div class="callout__title">Nota</div>
+<section id="visao-geral"><h2>Visão Geral</h2>
+<p>Neste laboratório, você vai explorar como conectar e orquestrar múltiplos agentes no <strong>watsonx Orchestrate</strong> para criar experiências mais completas e inteligentes.</p>
+<p>Você vai aprender conceitos fundamentais de arquiteturas multiagentes, integração de um agente externo, descoberta de capacidades e tomada de decisão baseada em contexto, permitindo que cada agente contribua com sua especialidade para resolver as solicitações dos usuários.</p>
+<div class="callout callout--note"><div><div class="callout__title">Nota</div>
 <p><strong>Pré-requisito:</strong> este laboratório assume que você já concluiu o <a href="lab1.html">laboratório 1</a> e criou o <strong>Agente de suporte ao revendedor</strong>, com a base de conhecimento do catálogo de veículos. Esse agente será reutilizado aqui como o responsável pelas consultas ao catálogo.</p>
-</div></div><img alt="watsonx Orchestrate" class="lab-img" src="Assets_for_BuildBooks/lab2.PNG"/><div class="callout callout--warning"><div><div class="callout__title">Importante</div>
+</div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab2.PNG" alt="watsonx Orchestrate" />
+<div class="callout callout--warning"><div><div class="callout__title">Importante</div>
 <p>Este laboratório utiliza um agente externo, ou seja, esse agente não foi desenvolvido no <strong>watsonx Orchestrate.</strong> Para as atividades deste exercício, será utilizado um agente criado com o Langflow, integrado ao Orchestrate por meio do protocolo <strong>A2A (Agent to Agent)</strong>.</p>
 <p>Para estabelecer a comunicação entre os agentes, você vai precisar da <strong>URL do agente</strong> e da respectiva <strong>API Key</strong>. Essas credenciais serão fornecidas pelo instrutor. Obtenha-as antes de começar, para que todas as etapas possam ser executadas corretamente.</p>
-<p>Para saber mais sobre o protocolo de comunicação A2A, clique <a href="https://www.ibm.com/br-pt/think/topics/agent2agent-protocol" target="_blank">aqui</a>.</p>
-</div></div></section>
-
-<section id="parte1"><h2>Parte 1: Conectar Agente de Busca de Terceiros</h2><p>Nesta parte, você vai criar o <strong>Agente de Busca</strong> e conectar a ele um agente externo que pesquisa na web informações sobre carros, como avaliações de proprietários e dados de mercado.</p><h3 id="criando-o-agente-de-busca">Criando o Agente de Busca</h3><p>Para criar um novo agente, volte à lista de agentes clicando na seta de voltar, no canto superior esquerdo da tela.</p><img alt="Seta de voltar no editor do Agente de suporte ao revendedor" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_01.png"/><p>Na tela <strong>Build agents and tools</strong>, clique em <strong>Create agent +</strong>, no canto superior direito.</p><img alt="Build agents and tools, botão Create agent" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_02.png"/><p>Na janela <strong>Create an agent</strong>, em <strong>Other ways to start</strong>, escolha <strong>Create from scratch</strong>, a mesma opção usada no laboratório anterior para montar um agente do zero.</p><img alt="Create an agent, Create from scratch" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_03.png"/><p>O editor do novo agente se abre com o nome provisório <strong>Untitled Agent 1</strong> e o painel <strong>Behavior</strong> selecionado.</p><img alt="Editor do novo agente, ainda como Untitled Agent 1" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_04.png"/><p>Preencha o perfil:</p><div class="step-item"><div class="step-badge">1.</div><div class="step-content"><p>Em <strong>Agent name</strong>, informe <code>Agente de Busca</code>.</p></div></div><div class="step-item"><div class="step-badge">2.</div><div class="step-content"><p>Em <strong>Model</strong>, mantenha <code>GPT-OSS 120B — OpenAI (via Groq)</code>.</p></div></div><div class="step-item"><div class="step-badge">3.</div><div class="step-content"><p>Em <strong>Description</strong>, copie e cole o texto abaixo:</p><pre class="code-block">Este agente pesquisa no Google informações em tempo real, como avaliações de usuários, classificações e comparações de mercado, mas apenas para carros que estão em nosso catálogo. Não deve fornecer informações sobre veículos não vendidos pela nossa concessionária.
-</pre></div></div><div class="step-item"><div class="step-badge">4.</div><div class="step-content"><p>Clique na aba <strong>Agents</strong>. É nela que você vai conectar o colaborador externo.</p></div></div><img alt="Perfil do Agente de Busca preenchido" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_05.png"/><div class="step-item"><div class="step-badge">5.</div><div class="step-content"><p>A aba ainda está vazia (<em>Start by adding an agent</em>). Clique em <strong>Add Agents</strong>.</p></div></div><img alt="Aba Agents vazia, botão Add Agents" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_06.png"/><h3 id="importando-o-agente-externo-via-a2a">Importando o agente externo via A2A</h3><div class="step-item"><div class="step-badge">6.</div><div class="step-content"><p>A janela <strong>Add Agents</strong> mostra três formas de adicionar um colaborador: <strong>Catalog</strong> (agentes pré-construídos), <strong>Local instance</strong> (agentes que já existem na sua instância) e <strong>Import</strong> (registrar um agente externo). Escolha <strong>Import</strong>, já que o agente de busca foi construído em outra plataforma.</p></div></div><img alt="Add Agents, opção Import" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_07.png"/><p>A janela <strong>Import agent</strong> se abre na etapa <strong>Agent type</strong>, com quatro tipos de agente:</p><p><strong>External agent:</strong> permite registrar um agente hospedado por você ou por terceiros. O provedor mais comum é o <code>external_chat</code>, que integra qualquer agente capaz de expor um endpoint. Além dele, há suporte ao protocolo A2A e a integrações específicas com watsonx AI Agent Builder, watsonx Assistant e Salesforce Agentforce.</p><p>Agentes externos e agentes baseados em A2A podem ser desenvolvidos em qualquer framework, como BeeAI, LangGraph ou CrewAI, e hospedados na infraestrutura de sua escolha, por exemplo no Code Engine. Nesse modelo, o watsonx Orchestrate conhece apenas o endpoint e as credenciais de acesso; modelos, guardrails, observabilidade e logs permanecem sob responsabilidade da plataforma que hospeda o agente.</p><p><strong>LangGraph agent</strong> (marcado como <em>Preview</em>): o agente é importado e executado nativamente no runtime do watsonx Orchestrate. Diferentemente dos agentes externos, que continuam hospedados em sua própria infraestrutura, o agente LangGraph passa a fazer parte da plataforma. Com isso, ele herda recursos como identidade, autenticação, monitoramento e políticas de governança do ambiente.</p><p><strong>watsonx Orchestrate assistant:</strong> adiciona um assistente criado diretamente no Assistant Builder do watsonx Orchestrate. Como o assistente permanece dentro do próprio tenant, não há necessidade de comunicação com serviços externos.</p><p><strong>External watsonx Assistant:</strong> permite importar um assistente criado no IBM watsonx Assistant. Nesse caso, o assistente permanece em uma instância separada, com seu próprio perímetro de segurança, endpoint e credenciais de acesso.</p><div class="step-item"><div class="step-badge">7.</div><div class="step-content"><p>Mantenha selecionada a opção <strong>External agent</strong>, que registra um agente construído com um provedor externo.</p></div></div><div class="step-item"><div class="step-badge">8.</div><div class="step-content"><p>Clique em <strong>Next</strong>.</p></div></div><img alt="Import agent, etapa Agent type" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_08.png"/><p>Você chega à etapa <strong>Register</strong>, onde ficam os detalhes técnicos da conexão.</p><div class="step-item"><div class="step-badge">9.</div><div class="step-content"><p>Em <strong>External protocol</strong>, mantenha <code>External agent via A2A standard</code>.</p></div></div><div class="step-item"><div class="step-badge">10.</div><div class="step-content"><p>Em <strong>A2A protocol version</strong>, abra o menu e escolha <code>0.3.0</code>, a versão do protocolo usada neste laboratório.</p></div></div><img alt="Register, protocolo A2A e versão 0.3.0" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_09.png"/><div class="step-item"><div class="step-badge">11.</div><div class="step-content"><p>Em <strong>External agent's URL</strong>, cole o endereço do agente externo que o instrutor compartilhou. É por essa URL que o watsonx Orchestrate busca o <em>Agent Card</em>, o documento que descreve as capacidades do agente no padrão A2A, e envia as requisições em tempo de execução.</p></div></div><div class="step-item"><div class="step-badge">12.</div><div class="step-content"><p>Na seção <strong>Define new agent</strong>, em <strong>Display name</strong>, informe <code>Agente Langflow de Buscas</code>. Esse é o nome pelo qual o agente vai aparecer dentro do Orchestrate, independentemente de como foi construído. Use exatamente esse nome, porque as instruções que você vai escrever mais adiante se referem a ele.</p></div></div><div class="step-item"><div class="step-badge">13.</div><div class="step-content"><p>Em <strong>Description of agent capabilities</strong>, cole o texto abaixo.</p><pre class="code-block">Este agente se conecta ao serviço Tavily para realizar uma busca na web e retornar os principais resultados
-</pre></div></div><img alt="URL do agente, display name e descrição de capacidades" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_10.png"/><p>Role até <strong>Advanced settings</strong>. Essas opções controlam como o agente externo se comunica com o Orchestrate:</p><ul>
+<p>Para saber mais sobre o protocolo de comunicação A2A, clique <a target="_blank" href="https://www.ibm.com/br-pt/think/topics/agent2agent-protocol">aqui</a>.</p>
+</div></div>
+</section>
+<section id="parte1"><h2>Parte 1: Conectar Agente de Busca de Terceiros</h2>
+<p>Nesta parte, você vai criar o <strong>Agente de Busca</strong> e conectar a ele um agente externo que pesquisa na web informações sobre carros, como avaliações de proprietários e dados de mercado.</p>
+<h3 id="criando-o-agente-de-busca">Criando o Agente de Busca</h3>
+<p>Para criar um novo agente, volte à lista de agentes clicando na seta de voltar, no canto superior esquerdo da tela.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_01.png" alt="Seta de voltar no editor do Agente de suporte ao revendedor" />
+<p>Na tela <strong>Build agents and tools</strong>, clique em <strong>Create agent +</strong>, no canto superior direito.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_02.png" alt="Build agents and tools, botão Create agent" />
+<p>Na janela <strong>Create an agent</strong>, em <strong>Other ways to start</strong>, escolha <strong>Create from scratch</strong>, a mesma opção usada no laboratório anterior para montar um agente do zero.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_03.png" alt="Create an agent, Create from scratch" />
+<p>O editor do novo agente se abre com o nome provisório <strong>Untitled Agent 1</strong> e o painel <strong>Behavior</strong> selecionado.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_04.png" alt="Editor do novo agente, ainda como Untitled Agent 1" />
+<p>Preencha o perfil:</p>
+<div class="step-item"><div class="step-badge">1.</div><div class="step-content"><p>Em <strong>Agent name</strong>, informe <code>Agente de Busca</code>.</p></div></div>
+<div class="step-item"><div class="step-badge">2.</div><div class="step-content"><p>Em <strong>Model</strong>, mantenha <code>GPT-OSS 120B — OpenAI (via Groq)</code>.</p></div></div>
+<div class="step-item"><div class="step-badge">3.</div><div class="step-content"><p>Em <strong>Description</strong>, copie e cole o texto abaixo:</p></div></div>
+<pre class="code-block">Este agente pesquisa na web por meio do Tavily para encontrar informações atualizadas, como avaliações de usuários, classificações e comparações de mercado, mas apenas para carros que estão em nosso catálogo. Não deve fornecer informações sobre veículos não vendidos pela nossa concessionária.</pre>
+<div class="step-item"><div class="step-badge">4.</div><div class="step-content"><p>Clique na aba <strong>Agents</strong>. É nela que você vai conectar o colaborador externo.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_05.png" alt="Perfil do Agente de Busca preenchido" />
+<div class="step-item"><div class="step-badge">5.</div><div class="step-content"><p>A aba ainda está vazia (<em>Start by adding an agent</em>). Clique em <strong>Add Agents</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_06.png" alt="Aba Agents vazia, botão Add Agents" />
+<h3 id="importando-o-agente-externo-via-a2a">Importando o agente externo via A2A</h3>
+<div class="step-item"><div class="step-badge">6.</div><div class="step-content"><p>A janela <strong>Add Agents</strong> mostra três formas de adicionar um colaborador: <strong>Catalog</strong> (agentes pré-construídos), <strong>Local instance</strong> (agentes que já existem na sua instância) e <strong>Import</strong> (registrar um agente externo). Escolha <strong>Import</strong>, já que o agente de busca foi construído em outra plataforma.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_07.png" alt="Add Agents, opção Import" />
+<p>A janela <strong>Import agent</strong> se abre na etapa <strong>Agent type</strong>, com quatro tipos de agente:</p>
+<p><strong>External agent:</strong> permite registrar um agente hospedado por você ou por terceiros. O provedor mais comum é o <code>external_chat</code>, que integra qualquer agente capaz de expor um endpoint. Além dele, há suporte ao protocolo A2A e a integrações específicas com watsonx AI Agent Builder, watsonx Assistant e Salesforce Agentforce.</p>
+<p>Agentes externos e agentes baseados em A2A podem ser desenvolvidos em qualquer framework, como BeeAI, LangGraph ou CrewAI, e hospedados na infraestrutura de sua escolha, por exemplo no Code Engine. Nesse modelo, o watsonx Orchestrate conhece apenas o endpoint e as credenciais de acesso; modelos, guardrails, observabilidade e logs permanecem sob responsabilidade da plataforma que hospeda o agente.</p>
+<p><strong>LangGraph agent</strong> (marcado como <em>Preview</em>): o agente é importado e executado nativamente no runtime do watsonx Orchestrate. Diferentemente dos agentes externos, que continuam hospedados em sua própria infraestrutura, o agente LangGraph passa a fazer parte da plataforma. Com isso, ele herda recursos como identidade, autenticação, monitoramento e políticas de governança do ambiente.</p>
+<p><strong>watsonx Orchestrate assistant:</strong> adiciona um assistente criado diretamente no Assistant Builder do watsonx Orchestrate. Como o assistente permanece dentro do próprio tenant, não há necessidade de comunicação com serviços externos.</p>
+<p><strong>External watsonx Assistant:</strong> permite importar um assistente criado no IBM watsonx Assistant. Nesse caso, o assistente permanece em uma instância separada, com seu próprio perímetro de segurança, endpoint e credenciais de acesso.</p>
+<div class="step-item"><div class="step-badge">7.</div><div class="step-content"><p>Mantenha selecionada a opção <strong>External agent</strong>, que registra um agente construído com um provedor externo.</p></div></div>
+<div class="step-item"><div class="step-badge">8.</div><div class="step-content"><p>Clique em <strong>Next</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_08.png" alt="Import agent, etapa Agent type" />
+<p>Você chega à etapa <strong>Register</strong>, onde ficam os detalhes técnicos da conexão.</p>
+<div class="step-item"><div class="step-badge">9.</div><div class="step-content"><p>Em <strong>External protocol</strong>, mantenha <code>External agent via A2A standard</code>.</p></div></div>
+<div class="step-item"><div class="step-badge">10.</div><div class="step-content"><p>Em <strong>A2A protocol version</strong>, abra o menu e escolha <code>0.3.0</code>, a versão do protocolo usada neste laboratório.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_09.png" alt="Register, protocolo A2A e versão 0.3.0" />
+<div class="step-item"><div class="step-badge">11.</div><div class="step-content"><p>Em <strong>External agent's URL</strong>, cole o endereço do agente externo que o instrutor compartilhou. É por essa URL que o watsonx Orchestrate busca o <em>Agent Card</em>, o documento que descreve as capacidades do agente no padrão A2A, e envia as requisições em tempo de execução.</p></div></div>
+<div class="step-item"><div class="step-badge">12.</div><div class="step-content"><p>Na seção <strong>Define new agent</strong>, em <strong>Display name</strong>, informe <code>Agente Langflow de Buscas</code>. Esse é o nome pelo qual o agente vai aparecer dentro do Orchestrate, independentemente de como foi construído. Use exatamente esse nome, porque as instruções que você vai escrever mais adiante se referem a ele.</p></div></div>
+<div class="step-item"><div class="step-badge">13.</div><div class="step-content"><p>Em <strong>Description of agent capabilities</strong>, cole o texto abaixo.</p></div></div>
+<pre class="code-block">Este agente se conecta ao serviço Tavily para realizar uma busca na web e retornar os principais resultados</pre>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_10.png" alt="URL do agente, display name e descrição de capacidades" />
+<p>Role até <strong>Advanced settings</strong>. Essas opções controlam como o agente externo se comunica com o Orchestrate:</p>
+<ul>
 <li><strong>Support streaming</strong> Permite que as respostas sejam enviadas gradualmente, à medida que são geradas, em vez de aguardar a resposta completa.</li>
 <li><strong>Support push notifications</strong> Habilita o envio de notificações assíncronas pelo agente para informar atualizações ou resultados posteriores.</li>
 <li><strong>Send conversation history</strong> Envia ao agente externo o histórico da conversa, fornecendo contexto adicional para a interação.</li>
-</ul><p>Neste laboratório, nenhuma dessas funcionalidades será utilizada, pois o agente apenas recebe uma solicitação, faz a busca na web e devolve o resultado. <strong>Mantenha as três opções em <code>Off</code>.</strong></p><div class="step-item"><div class="step-badge">14.</div><div class="step-content"><p>Clique em <strong>Next</strong>.</p></div></div><img alt="Advanced settings desabilitados e botão Next" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_11.png"/><h3 id="criando-a-conexão-com-o-agente-externo">Criando a conexão com o agente externo</h3><p>Na etapa <strong>Connect</strong>, vamos definir como o Orchestrate vai se autenticar no agente externo.</p><div class="callout callout--note"><div><div class="callout__title">Nota</div>
+</ul>
+<p>Neste laboratório, nenhuma dessas funcionalidades será utilizada, pois o agente apenas recebe uma solicitação, faz a busca na web e devolve o resultado. <strong>Mantenha as três opções em <code>Off</code>.</strong></p>
+<div class="step-item"><div class="step-badge">14.</div><div class="step-content"><p>Clique em <strong>Next</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_11.png" alt="Advanced settings desabilitados e botão Next" />
+<h3 id="criando-a-conexão-com-o-agente-externo">Criando a conexão com o agente externo</h3>
+<p>Na etapa <strong>Connect</strong>, vamos definir como o Orchestrate vai se autenticar no agente externo.</p>
+<div class="callout callout--note"><div><div class="callout__title">Nota</div>
 <p>No exemplo, a lista está vazia (<em>No connections</em>). Em um ambiente compartilhado, ela pode exibir conexões criadas por outras pessoas. Isso é normal. Como você vai criar uma credencial dedicada para este agente, não é necessário reaproveitar nenhuma delas.</p>
-</div></div><div class="step-item"><div class="step-badge">15.</div><div class="step-content"><p>Clique em <strong>Add connection</strong>. Se a lista já tiver outras conexões, use o botão <strong>Add A2A agent connection</strong>, no canto superior direito da lista.</p></div></div><img alt="Connect, lista de conexões vazia" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_12.png"/><p>A janela <strong>Add connection</strong> tem três etapas: <strong>Define connection details</strong>, <strong>Configure draft environment</strong> e <strong>Configure live environment</strong>.</p><div class="step-item"><div class="step-badge">16.</div><div class="step-content"><p>Em <strong>Connection ID (Required)</strong>, informe <code>apikey_external_agent</code>. Esse campo aceita apenas letras, números, underscores (<code>_</code>) e hífens (<code>-</code>), porque é o identificador técnico usado internamente e pela CLI ou ADK.</p></div></div><div class="step-item"><div class="step-badge">17.</div><div class="step-content"><p>Em <strong>Display name</strong>, repita <code>apikey_external_agent</code>, o nome amigável que aparece nas telas do produto.</p></div></div><p>O campo <strong>Connection description</strong> é opcional e serve para descrever a finalidade da credencial. Neste laboratório, você pode deixá-lo em branco.</p><div class="step-item"><div class="step-badge">18.</div><div class="step-content"><p>Clique em <strong>Save and continue</strong>.</p></div></div><img alt="Define connection details" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_13.png"/><div class="step-item"><div class="step-badge">19.</div><div class="step-content"><p>O Orchestrate avisa que, depois de criada, a conexão não pode ser renomeada nem excluída. Confira o ID e o nome informados e clique em <strong>Continue</strong>.</p></div></div><img alt="Aviso antes de criar a conexão" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_14.png"/><p>Na etapa <strong>Configure draft environment</strong>, você define as credenciais usadas quando testa o agente no <strong>Draft Preview</strong>, antes de publicá-lo. Em seguida, vai repetir a configuração para o ambiente <strong>live</strong>. Manter os dois separados permite, por exemplo, usar uma chave de teste no draft e a chave de produção no live.</p><p>Mantenha <strong>Single sign-on (SSO)</strong> em <code>Off</code>.</p><div class="step-item"><div class="step-badge">20.</div><div class="step-content"><p>Abra a lista <strong>Authentication type</strong>. Ela mostra os padrões suportados: <strong>API Key</strong> (uma chave fixa enviada em cada requisição), <strong>Basic Auth</strong> (usuário e senha em Base64), <strong>Bearer Token</strong> (um token no cabeçalho <code>Authorization</code>) e variações de <strong>OAuth2</strong>, para fluxos com consentimento do usuário ou máquina a máquina. Selecione <strong>API Key</strong>.</p></div></div><img alt="Authentication type, opção API Key" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_15.png"/><p>Com <strong>API Key</strong> selecionado, novos campos aparecem.</p><div class="step-item"><div class="step-badge">21.</div><div class="step-content"><p>Confira o campo <strong>Server URL</strong>. Ele já vem preenchido com a URL do agente que você informou na etapa <strong>Register</strong>, e o link <strong>Reset</strong> restaura esse valor caso você o altere. Se o campo estiver vazio, cole a mesma URL fornecida pelo instrutor.</p></div></div><div class="step-item"><div class="step-badge">22.</div><div class="step-content"><p>Em <strong>API Key Location</strong>, mantenha <code>header</code>, o local onde o agente externo espera receber a chave. Deixe <strong>API key name</strong> em branco; também não é necessário adicionar <strong>Runtime Parameters</strong>.</p></div></div><div class="step-item"><div class="step-badge">23.</div><div class="step-content"><p>Em <strong>Credential type</strong>, defina quem fornece a credencial:</p></div></div><ul>
-<li><strong>Member credentials:</strong> cada usuário informa a própria chave. Indicado quando o acesso deve ser individualizado.</li>
-<li><strong>Team credentials:</strong> uma única credencial, fornecida por você, é compartilhada por todos os usuários do ambiente.</li>
-</ul><p>Selecione <strong>Team credentials</strong>, já que todos vão usar a mesma chave do agente de busca.</p><img alt="Server URL, API Key Location e Team credentials" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_16.png"/><div class="step-item"><div class="step-badge">24.</div><div class="step-content"><p>No campo <strong>API Key</strong>, cole a chave fornecida pelo instrutor. Ela autentica as requisições enviadas ao agente externo.</p></div></div><div class="step-item"><div class="step-badge">25.</div><div class="step-content"><p>Clique em <strong>Next</strong>.</p></div></div><img alt="API Key preenchida e botão Next" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_17.png"/><p>A notificação <strong>Configuration added successfully</strong> confirma o draft, e você chega à etapa <strong>Configure live environment</strong>. Repare que ela começa vazia, com <strong>Member credentials</strong> pré-selecionado.</p><div class="step-item"><div class="step-badge">26.</div><div class="step-content"><p>Para não repetir todo o preenchimento, clique em <strong>Paste draft configuration</strong>. Isso copia as definições do draft (tipo de autenticação, Server URL, localização da chave, tipo de credencial e a própria chave) para o ambiente live.</p></div></div><div class="callout callout--warning"><div><div class="callout__title">Atenção</div>
-<p>Esta configuração é adequada para este laboratório, mas não é recomendado utilizar as mesmas decrendiais para ambientes de produção e desenvolvido. Em cenários reais, cada ambiente deve utilizar credenciais, permissões e configurações apropriadas, seguindo as políticas de segurança da organização.</p>
-</div></div><p>Neste exercício, utilize a mesma configuração apresentada e prossiga normalmente.</p><img alt="Configure live environment, Paste draft configuration" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_18.png"/><p>Revise o resultado: <strong>Authentication type</strong> deve estar como <code>API Key</code>, <strong>API Key Location</strong> como <code>header</code>, <strong>Credential type</strong> como <code>Team credentials</code>, e o campo <strong>API Key</strong> deve estar preenchido.</p><div class="step-item"><div class="step-badge">27.</div><div class="step-content"><p>Clique em <strong>Finish</strong>.</p></div></div><img alt="Live environment configurado e botão Finish" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_19.png"/><p>De volta à etapa <strong>Connect</strong> da janela <strong>Import agent</strong>, a nova entrada <strong>apikey_external_agent</strong> aparece na lista, com os ambientes <strong>Draft</strong> e <strong>Live</strong> configurados.</p><div class="step-item"><div class="step-badge">28.</div><div class="step-content"><p>Selecione o <em>radio button</em> à esquerda de <strong>apikey_external_agent</strong> para indicar que é essa credencial que o Orchestrate deve usar ao se comunicar com o agente externo.</p></div></div><div class="step-item"><div class="step-badge">29.</div><div class="step-content"><p>Clique em <strong>Done</strong>.</p></div></div><p>Você volta à aba <strong>Agents</strong> do <strong>Agente de Busca</strong>, e a notificação <strong>New Connection added!</strong> confirma que a conexão foi criada. A lista de colaboradores pode levar alguns segundos para ser atualizada.</p><img alt="Notificação New Connection added!" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_21.png"/><p>Quando a notificação <strong>Agents updated</strong> aparecer, o <strong>Agente Langflow de Buscas</strong> estará na lista de colaboradores, com a descrição que você definiu ao importá-lo.</p><p>Com o agente externo importado, o <strong>Agente de Busca</strong> ganhou um especialista à disposição. O <strong>watsonx Orchestrate</strong> passa a atuar como orquestrador: interpreta o pedido do usuário, identifica que a tarefa é de busca na web e delega ao <strong>Agente Langflow de Buscas</strong>, de forma transparente, mesmo esse agente tendo sido construído em outra plataforma.</p><h3 id="ensinando-o-agente-de-busca-a-usar-o-colaborador">Ensinando o Agente de Busca a usar o colaborador</h3><p>Agora vamos ensinar ao agente quando e como usar esse novo colaborador.</p><div class="step-item"><div class="step-badge">30.</div><div class="step-content"><p>Clique na aba <strong>Behavior</strong>.</p></div></div><img alt="Agente Langflow de Buscas listado como colaborador" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_22.png"/><div class="step-item"><div class="step-badge">31.</div><div class="step-content"><p>Localize o campo <strong>Instructions</strong>, que ainda está vazio.</p></div></div><img alt="Campo Instructions vazio" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_23.png"/><p>Cole no campo as instruções abaixo. Elas fazem o agente validar, antes de qualquer busca, se o veículo mencionado pelo usuário pertence ao catálogo, mesmo diante de nomes incompletos, apelidos ou pequenos erros de digitação:</p><pre class="code-block"># VALIDAÇÃO DE VEÍCULO
+</div></div>
+<div class="step-item"><div class="step-badge">15.</div><div class="step-content"><p>Clique em <strong>Add connection</strong>. Se a lista já tiver outras conexões, use o botão <strong>Add A2A agent connection</strong>, no canto superior direito da lista.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_12.png" alt="Connect, lista de conexões vazia" />
+<p>A janela <strong>Add connection</strong> tem três etapas: <strong>Define connection details</strong>, <strong>Configure draft environment</strong> e <strong>Configure live environment</strong>.</p>
+<div class="step-item"><div class="step-badge">16.</div><div class="step-content"><p>Em <strong>Connection ID (Required)</strong>, informe <code>apikey_external_agent</code>. Se o ID já estiver em uso em uma instância compartilhada, acrescente um sufixo e selecione a conexão correspondente no passo 28. Esse campo aceita apenas letras, números, underscores (<code>_</code>) e hífens (<code>-</code>), porque é o identificador técnico usado internamente e pela CLI ou ADK.</p></div></div>
+<div class="step-item"><div class="step-badge">17.</div><div class="step-content"><p>Em <strong>Display name</strong>, repita <code>apikey_external_agent</code>, o nome amigável que aparece nas telas do produto.</p></div></div>
+<p>O campo <strong>Connection description</strong> é opcional e serve para descrever a finalidade da credencial. Neste laboratório, você pode deixá-lo em branco.</p>
+<div class="step-item"><div class="step-badge">18.</div><div class="step-content"><p>Clique em <strong>Save and continue</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_13.png" alt="Define connection details" />
+<div class="step-item"><div class="step-badge">19.</div><div class="step-content"><p>Confira o ID e o nome no aviso de criação e clique em <strong>Continue</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_14.png" alt="Aviso antes de criar a conexão" />
+<p>Na etapa <strong>Configure draft environment</strong>, você define as credenciais usadas quando testa o agente no <strong>Draft Preview</strong>, antes de publicá-lo. Em seguida, vai repetir a configuração para o ambiente <strong>live</strong>. Manter os dois separados permite, por exemplo, usar uma chave de teste no draft e a chave de produção no live.</p>
+<p>Mantenha <strong>Single sign-on (SSO)</strong> em <code>Off</code>.</p>
+<div class="step-item"><div class="step-badge">20.</div><div class="step-content"><p>Abra a lista <strong>Authentication type</strong>. Ela mostra os padrões suportados: <strong>API Key</strong> (uma chave fixa enviada em cada requisição), <strong>Basic Auth</strong> (usuário e senha em Base64), <strong>Bearer Token</strong> (um token no cabeçalho <code>Authorization</code>) e variações de <strong>OAuth2</strong>, para fluxos com consentimento do usuário ou máquina a máquina. Selecione <strong>API Key</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_15.png" alt="Authentication type, opção API Key" />
+<p>Com <strong>API Key</strong> selecionado, novos campos aparecem.</p>
+<div class="step-item"><div class="step-badge">21.</div><div class="step-content"><p>Confirme que <strong>Authentication type</strong> está como <code>API Key</code>.</p></div></div>
+<div class="step-item"><div class="step-badge">22.</div><div class="step-content"><p>Deixe <strong>Server URL</strong> com o valor padrão. O endereço do agente já foi informado em <strong>Register</strong>.</p></div></div>
+<div class="step-item"><div class="step-badge">23.</div><div class="step-content"><p>Em <strong>API Key Location</strong>, selecione <code>header</code>.</p></div></div>
+<div class="step-item"><div class="step-badge">24.</div><div class="step-content"><p>Em <strong>API key name</strong>, informe <code>x-api-key</code>. Deixe <strong>Runtime Parameters</strong> em branco.</p></div></div>
+<div class="step-item"><div class="step-badge">25.</div><div class="step-content"><p>Em <strong>Credential type</strong>, selecione <strong>Team credentials</strong> para usar a credencial fornecida pelo instrutor. A opção <strong>Member credentials</strong> é usada quando cada pessoa fornece a própria credencial.</p></div></div>
+<div class="step-item"><div class="step-badge">26.</div><div class="step-content"><p>No campo <strong>API Key</strong>, cole a chave fornecida pelo instrutor e clique em <strong>Next</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_16.png" alt="Campos de autenticação e botão Next no ambiente Draft" />
+<p>Na etapa <strong>Configure live environment</strong>, clique em <strong>Paste draft configuration</strong> para copiar a configuração do exercício. Confira o tipo <code>API Key</code>, a localização <code>header</code>, o nome <code>x-api-key</code>, o tipo <strong>Team credentials</strong> e o preenchimento da chave.</p>
+<div class="callout callout--note"><div><div class="callout__title">Nota</div>
+<p>Neste exercício, os dois ambientes usam a mesma credencial. Em produção, configure as credenciais de cada ambiente conforme as políticas da sua organização.</p>
+</div></div>
+<div class="step-item"><div class="step-badge">27.</div><div class="step-content"><p>Clique em <strong>Finish</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_17.png" alt="Configuração do ambiente Live e botão Finish" />
+<p>De volta à etapa <strong>Connect</strong> da janela <strong>Import agent</strong>, a nova entrada <strong>apikey_external_agent</strong> aparece na lista, com os ambientes <strong>Draft</strong> e <strong>Live</strong> configurados.</p>
+<div class="step-item"><div class="step-badge">28.</div><div class="step-content"><p>Selecione o botão de opção à esquerda de <strong>apikey_external_agent</strong> para associar a conexão ao agente externo.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_18.png" alt="Conexão criada na lista com os ambientes Draft e Live" />
+<div class="step-item"><div class="step-badge">29.</div><div class="step-content"><p>Clique em <strong>Done</strong>.</p></div></div>
+<p>Você volta à aba <strong>Agents</strong> do <strong>Agente de Busca</strong>, e a notificação <strong>New Connection added!</strong> confirma que a conexão foi criada. A lista de colaboradores pode levar alguns segundos para ser atualizada.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_19.png" alt="Notificação New Connection added!" />
+<p>Quando a notificação <strong>Agents updated</strong> aparecer, o <strong>Agente Langflow de Buscas</strong> estará na lista de colaboradores, com a descrição que você definiu ao importá-lo.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_20.png" alt="Agente Langflow de Buscas listado como colaborador" />
+<p>Com o agente externo importado, o <strong>Agente de Busca</strong> ganhou um especialista à disposição. O <strong>watsonx Orchestrate</strong> passa a atuar como orquestrador: interpreta o pedido do usuário, identifica que a tarefa é de busca na web e delega ao <strong>Agente Langflow de Buscas</strong>, de forma transparente, mesmo esse agente tendo sido construído em outra plataforma.</p>
+<h3 id="ensinando-o-agente-de-busca-a-usar-o-colaborador">Ensinando o Agente de Busca a usar o colaborador</h3>
+<p>Agora vamos ensinar ao agente quando e como usar esse novo colaborador.</p>
+<div class="step-item"><div class="step-badge">30.</div><div class="step-content"><p>Clique na aba <strong>Behavior</strong>.</p></div></div>
+<div class="step-item"><div class="step-badge">31.</div><div class="step-content"><p>Localize o campo <strong>Instructions</strong>, que ainda está vazio.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_21.png" alt="Campo Instructions vazio" />
+<p>Cole no campo as instruções abaixo. Elas fazem o agente validar, antes de qualquer busca, se o veículo mencionado pelo usuário pertence ao catálogo, mesmo diante de nomes incompletos, apelidos ou pequenos erros de digitação:</p>
+<pre class="code-block"># VALIDAÇÃO DE VEÍCULO
 
 Antes de atender qualquer solicitação, identifique qual veículo do catálogo o usuário está tentando mencionar.
 
@@ -457,41 +547,110 @@ A identificação deve ser flexível e tolerar:
 
 Exemplos válidos:
 
-- "Versa" → Nissan Versa
-- "Nissan Versa" → Nissan Versa
-- "Kona" → Hyundai Kona Electric
-- "Hyundai Kona" → Hyundai Kona Electric
-- "Spider" → Alfa Romeo Spider
-- "Alfa Spider" → Alfa Romeo Spider
-- "911" → Porsche 911 Carrera GTS
-- "Porsche 911" → Porsche 911 Carrera GTS
-- "Carrera GTS" → Porsche 911 Carrera GTS
-- "Niro" → Kia Niro
-- "Kia Nero" → Kia Niro
-- "Kia Niro" → Kia Niro
+- &quot;Versa&quot; → Nissan Versa
+- &quot;Nissan Versa&quot; → Nissan Versa
+- &quot;Kona&quot; → Hyundai Kona Electric
+- &quot;Hyundai Kona&quot; → Hyundai Kona Electric
+- &quot;Spider&quot; → Alfa Romeo Spider
+- &quot;Alfa Spider&quot; → Alfa Romeo Spider
+- &quot;911&quot; → Porsche 911 Carrera GTS
+- &quot;Porsche 911&quot; → Porsche 911 Carrera GTS
+- &quot;Carrera GTS&quot; → Porsche 911 Carrera GTS
+- &quot;Niro&quot; → Kia Niro
+- &quot;Kia Nero&quot; → Kia Niro
+- &quot;Kia Niro&quot; → Kia Niro
 
-Se houver alta confiança de que o veículo mencionado corresponde a um item do catálogo, chame o agente **Agente Langflow de Buscas** para ele tratar da solicitação. Todas as solicitações do usuário devem ir para o **Agente Langflow de Buscas**, a pergunta deve ser enviada para ele, e retornada.
+Se houver alta confiança de que a pesquisa é sobre um veículo do catálogo, chame o **Agente Langflow de Buscas**. Encaminhe a pergunta com o modelo identificado e retorne o resultado. Em perguntas de acompanhamento, use o contexto para identificar o veículo e inclua o nome na solicitação ao colaborador. Se a referência for ambígua, peça esclarecimento antes de chamar o colaborador.
 
-Somente rejeite a solicitação quando não for possível associar o veículo informado a nenhum dos modelos do catálogo.
+Se o veículo ainda não tiver sido informado, peça o modelo antes de pesquisar. Se estiver fora do catálogo, responda sem acionar o colaborador.
 
 Se o veículo NÃO pertencer ao catálogo, responda exatamente:
 
-"Desculpe, eu só posso fornecer informações sobre os seguintes veículos: Nissan Versa, Hyundai Kona Electric, Alfa Romeo Spider, Porsche 911 Carrera GTS e Kia Niro."
-</pre><p>O campo passa a exibir o início das instruções, a partir de <code># VALIDAÇÃO DE VEÍCULO</code>.</p><img alt="Instruções de validação de veículo preenchidas" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_24.png"/><h3 id="testando-o-agente-de-busca">Testando o Agente de Busca</h3><p>Teste o agente no <strong>Draft Preview</strong>. Digite a pergunta abaixo e envie:</p><pre class="code-block">pesquisa sobre o Alfa Romeo Spider
-</pre><img alt="Pergunta sobre o Alfa Romeo Spider no Draft Preview" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_25.png"/><p>Como a pesquisa é feita pelo agente externo, a resposta pode levar alguns instantes. Enquanto isso, o chat exibe <strong>Thinking...</strong> e mensagens de progresso, como <em>Preparing your response...</em> e <em>The agent is processing your request...</em>.</p><img alt="Agente processando a solicitação" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_26.png"/><img alt="Mensagens de progresso durante o processamento" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_27.png"/><p>O agente reconhece o veículo, delega a pesquisa ao colaborador externo e devolve um resumo organizado em seções. A <strong>História</strong> conta que o Spider foi produzido de 1966 a 1993 e novamente de 1994 a 2010, e que o primeiro modelo, o "Duetto", foi apresentado no Salão de Genebra de 1966. Depois vêm <strong>Evolução</strong>, <strong>Características</strong> e <strong>Modelos</strong>, com as gerações Duetto, Series 2, Series 3, Spider 916 e Spider 939.</p><img alt="Início da resposta sobre o Alfa Romeo Spider" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_29.png"/><p>Na sequência aparecem <strong>Desempenho</strong>, <strong>Conclusão</strong> e <strong>Especificações</strong>, com motor, potência, velocidade máxima, aceleração, peso e dimensões.</p><img alt="Desempenho, conclusão e especificações do Alfa Romeo Spider" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_30.png"/><p>A resposta termina com as dimensões do carro e um convite para novas perguntas.</p><img alt="Final da resposta sobre o Alfa Romeo Spider" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_31.png"/><p><strong>Conferindo quem respondeu</strong></p><p>A resposta não diz de onde veio a informação. Para confirmar que o agente externo foi acionado, clique em <strong>Show Reasoning</strong>, ao lado do nome do agente e do horário da mensagem.</p><img alt="Show Reasoning na resposta do Agente de Busca" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_32.png"/><p>O painel se expande e mostra um único passo. Clique em <strong>Step 1</strong> para abrir os detalhes.</p><img alt="Step 1 do raciocínio do Agente de Busca" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_33.png"/><p>O <strong>Step 1</strong> mostra a ferramenta <code>chat_with_collaborator_Agente_Langflow_de_Buscas</code>, usada pelo Agente de Busca para conversar com o colaborador externo. O <strong>Input</strong> é a sua pergunta, repassada sem alterações:</p><pre class="code-block">{
-  "message": "pesquisa sobre o Alfa Romeo Spider"
-}
-</pre><p>O <strong>Output</strong> confirma a transferência: <code>Transferring to - chat_with_collaborator_Agente_Langflow_de_Buscas_5018gH</code>. O sufixo no final do nome identifica a instância do agente externo importado e pode ser diferente no seu ambiente.</p><img alt="Step 1 com a chamada ao Agente Langflow de Buscas" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_34.png"/><p><strong>Fazendo uma pergunta de acompanhamento</strong></p><p>Na mesma conversa, envie uma pergunta de acompanhamento, sem citar o nome do carro:</p><pre class="code-block">há pessoas comparando os dois na web?
-</pre><img alt="Pergunta de acompanhamento sobre comparações na web" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_35.png"/><p>Repare que a pergunta não diz quem são "os dois". O agente precisa usar o contexto da conversa para entender que o assunto continua sendo o Alfa Romeo Spider. A resposta confirma que há muitas pessoas comparando o Spider com outros esportivos e lista exemplos: <strong>Fiat Spider</strong>, <strong>Mazda MX-5 Miata</strong>, <strong>Porsche 911</strong> e <strong>Ferrari</strong>.</p><p>Clique em <strong>Show Reasoning</strong> nessa nova resposta.</p><img alt="Resposta sobre comparações e Show Reasoning" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_37.png"/><p>Expanda o <strong>Step 1</strong>. A ferramenta é a mesma, mas o <strong>Input</strong> agora tem quatro linhas. Além da mensagem, aparece o campo <code>thread_id</code>, que não existia na primeira chamada:</p><pre class="code-block">{
-  "message": "há pessoas comparando os dois na web?",
-  "thread_id": "&lt;identificador da conversa&gt;"
-}
-</pre><p>O <code>thread_id</code> identifica a conversa em andamento com o agente externo. É ele que permite ao <strong>Agente Langflow de Buscas</strong> relacionar a nova pergunta à pesquisa anterior sobre o Spider, mesmo sem o nome do carro na mensagem. O <strong>Output</strong> mostra novamente a transferência para <code>chat_with_collaborator_Agente_Langflow_de_Buscas_5018gH</code>.</p><img alt="Step 1 da pergunta de acompanhamento, com thread_id" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_38.png"/><p>Logo abaixo do raciocínio está a resposta, que começa pelas comparações encontradas na web.</p><img alt="Raciocínio e início da resposta sobre comparações" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_39.png"/><p>No final, o agente aponta onde essas comparações aparecem: fóruns (Reddit r/cars, Autotrader, Car and Driver), sites de avaliação de carros (Car and Driver, Motor Trend, Autocar) e redes sociais (Instagram, Facebook, Twitter). Nada disso está no catálogo da concessionária. É o agente externo pesquisando na web em tempo real, e não apenas repetindo informações internas.</p><img alt="Final da resposta sobre comparações na web" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_40.png"/></section>
-
-<section id="parte2"><h2>Parte 2: Criar o Agente Orquestrador</h2><p>Agora que o <strong>Agente de Busca</strong> já delega tarefas de pesquisa externa para o <strong>Agente Langflow de Buscas</strong>, vamos criar um terceiro agente: um orquestrador que recebe a pergunta do usuário e decide, sozinho, qual dos dois especialistas deve responder (o agente de catálogo do laboratório 1 ou o agente de busca que você acabou de configurar), ou se os dois precisam ser consultados juntos.</p><h3 id="criando-o-assistente-de-compra-de-veículos">Criando o Assistente de Compra de Veículos</h3><p>Volte à lista de agentes clicando na seta de voltar (<strong>All agents</strong>), no canto superior esquerdo.</p><img alt="Seta de voltar, All agents" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_41.png"/><p>A lista agora mostra três agentes: <strong>Agente de Busca</strong>, <strong>Agente de suporte ao revendedor</strong> e <strong>AskOrchestrate</strong>. Clique em <strong>Create agent +</strong>.</p><img alt="Lista de agentes com Create agent em destaque" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_42.png"/><p>Em <strong>Other ways to start</strong>, clique em <strong>Create from scratch</strong>.</p><img alt="Create an agent, Create from scratch" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_43.png"/><p>O editor abre um novo <strong>Untitled Agent 1</strong>.</p><img alt="Editor do novo agente orquestrador" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_44.png"/><p>Preencha o perfil do novo agente:</p><div class="step-item"><div class="step-badge">1.</div><div class="step-content"><p>Em <strong>Agent name</strong>, informe <code>Assistente de Compra de Veículos</code>.</p></div></div><div class="step-item"><div class="step-badge">2.</div><div class="step-content"><p>Em <strong>Model</strong>, mantenha <code>GPT-OSS 120B — OpenAI (via Groq)</code>.</p></div></div><div class="step-item"><div class="step-badge">3.</div><div class="step-content"><p>Em <strong>Description</strong>, copie e cole:</p><pre class="code-block">Assistente inteligente de compra de carros que roteia consultas para agentes especializados. Fornece informações abrangentes tanto do nosso catálogo quanto de pesquisas externas de mercado.
-</pre></div></div><div class="step-item"><div class="step-badge">4.</div><div class="step-content"><p>Clique na aba <strong>Agents</strong>.</p></div></div><img alt="Perfil do Assistente de Compra de Veículos" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_45.png"/><h3 id="conectando-os-agentes-especializados">Conectando os agentes especializados</h3><div class="step-item"><div class="step-badge">5.</div><div class="step-content"><p>Clique em <strong>Add Agents</strong>.</p></div></div><img alt="Aba Agents vazia do orquestrador" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_46.png"/><div class="step-item"><div class="step-badge">6.</div><div class="step-content"><p>Na janela <strong>Add Agents</strong>, escolha <strong>Local instance</strong>, já que os dois agentes que você vai conectar agora, o de catálogo e o de busca, já existem nesta mesma instância do <strong>watsonx Orchestrate.</strong></p></div></div><img alt="Add Agents, opção Local instance" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_47.png"/><p>A janela <strong>Add agents to 'Assistente de Compra de Veículos'</strong> lista os agentes disponíveis na sua instância, inclusive o <strong>Agente Langflow de Buscas</strong>, identificado com a etiqueta <strong>External agent</strong>.</p><div class="step-item"><div class="step-badge">7.</div><div class="step-content"><p>Marque o <strong>Agente de Busca</strong>.</p></div></div><div class="step-item"><div class="step-badge">8.</div><div class="step-content"><p>Marque o <strong>Agente de suporte ao revendedor</strong>. O contador <strong>Selected agents (2)</strong> confirma a seleção.</p></div></div><div class="callout callout--note"><div><div class="callout__title">Nota</div>
+&quot;Desculpe, eu só posso fornecer informações sobre os seguintes veículos: Nissan Versa, Hyundai Kona Electric, Alfa Romeo Spider, Porsche 911 Carrera GTS e Kia Niro.&quot;</pre>
+<p>O campo passa a exibir o início das instruções, a partir de <code># VALIDAÇÃO DE VEÍCULO</code>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_22.png" alt="Instruções de validação de veículo preenchidas" />
+<h3 id="testando-o-agente-de-busca">Testando o Agente de Busca</h3>
+<p>Localize o campo de mensagem na parte inferior do <strong>Draft Preview</strong>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_23.png" alt="Campo de mensagem no Draft Preview" />
+<p>Digite a pergunta abaixo e envie:</p>
+<pre class="code-block">pesquisa sobre o Alfa Romeo Spider</pre>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_24.png" alt="Pergunta sobre o Alfa Romeo Spider no Draft Preview" />
+<p>Como a pesquisa é feita pelo agente externo, a resposta pode levar alguns instantes. Enquanto isso, o chat exibe <strong>Thinking...</strong> e mensagens de progresso, como <em>Preparing your response...</em> e <em>The agent is processing your request...</em>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_25.png" alt="Agente processando a solicitação" />
+<p>O agente reconhece o veículo, delega a pesquisa ao colaborador externo e devolve um resumo organizado em seções. A <strong>História</strong> conta que o Spider foi produzido de 1966 a 1993 e novamente de 1994 a 2010, e que o primeiro modelo, o "Duetto", foi apresentado no Salão de Genebra de 1966. Depois vêm <strong>Evolução</strong>, <strong>Características</strong> e <strong>Modelos</strong>, com as gerações Duetto, Series 2, Series 3, Spider 916 e Spider 939.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_26.png" alt="Início da resposta sobre o Alfa Romeo Spider" />
+<p>Na sequência aparecem <strong>Desempenho</strong>, <strong>Conclusão</strong> e <strong>Especificações</strong>, com motor, potência, velocidade máxima, aceleração, peso e dimensões.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_27.png" alt="Desempenho, conclusão e especificações do Alfa Romeo Spider" />
+<p>A resposta termina com as dimensões do carro e um convite para novas perguntas.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_28.png" alt="Final da resposta sobre o Alfa Romeo Spider" />
+<p><strong>Conferindo quem respondeu</strong></p>
+<p>A resposta não diz de onde veio a informação. Para confirmar que o agente externo foi acionado, clique em <strong>Show Reasoning</strong>, ao lado do nome do agente e do horário da mensagem.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_29.png" alt="Show Reasoning na resposta do Agente de Busca" />
+<p>O painel se expande e mostra um único passo. Clique em <strong>Step 1</strong> para abrir os detalhes.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_30.png" alt="Step 1 do raciocínio do Agente de Busca" />
+<p>O <strong>Step 1</strong> mostra a ferramenta <code>chat_with_collaborator_Agente_Langflow_de_Buscas</code>, usada pelo Agente de Busca para conversar com o colaborador externo. O <strong>Input</strong> é a sua pergunta, repassada sem alterações:</p>
+<pre class="code-block">{
+  &quot;message&quot;: &quot;pesquisa sobre o Alfa Romeo Spider&quot;
+}</pre>
+<p>O <strong>Output</strong> confirma a transferência: <code>Transferring to - chat_with_collaborator_Agente_Langflow_de_Buscas_5018gH</code>. O sufixo no final do nome identifica a instância do agente externo importado e pode ser diferente no seu ambiente.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_31.png" alt="Step 1 com a chamada ao Agente Langflow de Buscas" />
+<p><strong>Fazendo uma pergunta de acompanhamento</strong></p>
+<p>Na mesma conversa, envie uma pergunta de acompanhamento, sem citar o nome do carro:</p>
+<pre class="code-block">há pessoas comparando os dois na web?</pre>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_32.png" alt="Pergunta de acompanhamento sobre comparações na web" />
+<p>Repare que a pergunta não diz quem são "os dois". O agente precisa usar o contexto da conversa para entender que o assunto continua sendo o Alfa Romeo Spider. A resposta confirma que há muitas pessoas comparando o Spider com outros esportivos e lista exemplos: <strong>Fiat Spider</strong>, <strong>Mazda MX-5 Miata</strong>, <strong>Porsche 911</strong> e <strong>Ferrari</strong>.</p>
+<p>Clique em <strong>Show Reasoning</strong> nessa nova resposta.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_33.png" alt="Resposta sobre comparações e Show Reasoning" />
+<p>Expanda o <strong>Step 1</strong>. A ferramenta é a mesma, mas o <strong>Input</strong> agora tem quatro linhas. Além da mensagem, aparece o campo <code>thread_id</code>, que não existia na primeira chamada:</p>
+<pre class="code-block">{
+  &quot;message&quot;: &quot;há pessoas comparando os dois na web?&quot;,
+  &quot;thread_id&quot;: &quot;&lt;identificador da conversa&gt;&quot;
+}</pre>
+<p>O <code>thread_id</code> identifica a conversa em andamento com o agente externo. O exemplo mostra o identificador retornado durante a conversa. Com as instruções revisadas, a mensagem enviada ao colaborador também pode trazer o nome do veículo explicitamente. O <strong>Output</strong> mostra novamente a transferência para <code>chat_with_collaborator_Agente_Langflow_de_Buscas_5018gH</code>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_34.png" alt="Step 1 da pergunta de acompanhamento, com thread_id" />
+<p>Logo abaixo do raciocínio está a resposta, que começa pelas comparações encontradas na web.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_35.png" alt="Raciocínio e início da resposta sobre comparações" />
+<p>No final, o agente aponta onde essas comparações aparecem: fóruns (Reddit r/cars, Autotrader, Car and Driver), sites de avaliação de carros (Car and Driver, Motor Trend, Autocar) e redes sociais (Instagram, Facebook, Twitter). Nada disso está no catálogo da concessionária. É o agente externo pesquisando na web em tempo real, e não apenas repetindo informações internas.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_36.png" alt="Final da resposta sobre comparações na web" />
+</section>
+<section id="parte2"><h2>Parte 2: Criar o Agente Orquestrador</h2>
+<p>Agora que o <strong>Agente de Busca</strong> já delega tarefas de pesquisa externa para o <strong>Agente Langflow de Buscas</strong>, vamos criar um terceiro agente: um orquestrador que recebe a pergunta do usuário e decide, sozinho, qual dos dois especialistas deve responder (o agente de catálogo do laboratório 1 ou o agente de busca que você acabou de configurar), ou se os dois precisam ser consultados juntos.</p>
+<h3 id="criando-o-assistente-de-compra-de-veículos">Criando o Assistente de Compra de Veículos</h3>
+<p>Volte à lista de agentes clicando na seta de voltar (<strong>All agents</strong>), no canto superior esquerdo.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_37.png" alt="Seta All agents no editor do Agente de Busca" />
+<p>Na captura, a lista mostra três agentes: <strong>Agente de Busca</strong>, <strong>Agente de suporte ao revendedor</strong> e <strong>AskOrchestrate</strong>. Clique em <strong>Create agent +</strong>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_38.png" alt="Lista de agentes com Create agent em destaque" />
+<p>Em <strong>Other ways to start</strong>, clique em <strong>Create from scratch</strong>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_39.png" alt="Create an agent, Create from scratch" />
+<p>O editor abre um novo <strong>Untitled Agent 1</strong>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_40.png" alt="Editor do novo agente orquestrador" />
+<p>Preencha o perfil do novo agente:</p>
+<div class="step-item"><div class="step-badge">1.</div><div class="step-content"><p>Em <strong>Agent name</strong>, informe <code>Assistente de Compra de Veículos</code>.</p></div></div>
+<div class="step-item"><div class="step-badge">2.</div><div class="step-content"><p>Em <strong>Model</strong>, mantenha <code>GPT-OSS 120B — OpenAI (via Groq)</code>.</p></div></div>
+<div class="step-item"><div class="step-badge">3.</div><div class="step-content"><p>Em <strong>Description</strong>, copie e cole:</p></div></div>
+<pre class="code-block">Assistente inteligente de compra de carros que roteia consultas para agentes especializados. Fornece informações abrangentes tanto do nosso catálogo quanto de pesquisas externas de mercado.</pre>
+<div class="step-item"><div class="step-badge">4.</div><div class="step-content"><p>Clique na aba <strong>Agents</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_41.png" alt="Perfil do Assistente de Compra de Veículos" />
+<h3 id="conectando-os-agentes-especializados">Conectando os agentes especializados</h3>
+<div class="step-item"><div class="step-badge">5.</div><div class="step-content"><p>Clique em <strong>Add Agents</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_42.png" alt="Aba Agents vazia do orquestrador" />
+<div class="step-item"><div class="step-badge">6.</div><div class="step-content"><p>Na janela <strong>Add Agents</strong>, escolha <strong>Local instance</strong>, já que os dois agentes que você vai conectar agora, o de catálogo e o de busca, já existem nesta mesma instância do <strong>watsonx Orchestrate.</strong></p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_43.png" alt="Add Agents, opção Local instance" />
+<p>A janela <strong>Add agents to 'Assistente de Compra de Veículos'</strong> lista os agentes disponíveis na sua instância, inclusive o <strong>Agente Langflow de Buscas</strong>, identificado com a etiqueta <strong>External agent</strong>.</p>
+<div class="step-item"><div class="step-badge">7.</div><div class="step-content"><p>Marque o <strong>Agente de Busca</strong>.</p></div></div>
+<div class="step-item"><div class="step-badge">8.</div><div class="step-content"><p>Marque o <strong>Agente de suporte ao revendedor</strong>. O contador <strong>Selected agents (2)</strong> confirma a seleção.</p></div></div>
+<div class="callout callout--note"><div><div class="callout__title">Nota</div>
 <p>Não marque o <strong>Agente Langflow de Buscas</strong> nem o <strong>AskOrchestrate</strong>. O agente externo já é acionado pelo <strong>Agente de Busca</strong>, que valida o veículo antes de cada pesquisa. Conectá-lo direto ao orquestrador pularia essa validação.</p>
-</div></div><div class="step-item"><div class="step-badge">9.</div><div class="step-content"><p>Clique em <strong>Add to agent</strong>.</p></div></div><img alt="Seleção dos dois agentes especializados" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_48.png"/><p>A notificação <strong>Agents updated</strong> confirma a inclusão, e a aba <strong>Agents</strong> passa a listar os dois colaboradores, cada um com sua descrição. Repare que o card do <strong>Agente de Busca</strong> indica <strong>Agents 1</strong>: é o colaborador externo que ele já carrega.</p><h3 id="definindo-as-regras-de-roteamento">Definindo as regras de roteamento</h3><p>Agora vamos ensinar ao orquestrador como decidir, a cada pergunta, para qual colaborador encaminhar a solicitação.</p><div class="step-item"><div class="step-badge">10.</div><div class="step-content"><p>Clique na aba <strong>Behavior</strong>.</p></div></div><img alt="Dois colaboradores listados na aba Agents" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_49.png"/><div class="step-item"><div class="step-badge">11.</div><div class="step-content"><p>No campo <strong>Instructions</strong>, copie e cole a lógica de roteamento abaixo. Ela cobre três cenários: consultas que dependem só do catálogo, consultas que dependem só de pesquisa externa e consultas híbridas, que precisam dos dois agentes ao mesmo tempo:</p><pre class="code-block">Você é o Assistente de Compra de Veículos. Sua função é identificar a intenção do usuário e encaminhar a solicitação para o agente especializado correto.
+</div></div>
+<div class="step-item"><div class="step-badge">9.</div><div class="step-content"><p>Clique em <strong>Add to agent</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_44.png" alt="Seleção dos dois agentes especializados" />
+<p>A notificação <strong>Agents updated</strong> confirma a inclusão, e a aba <strong>Agents</strong> passa a listar os dois colaboradores, cada um com sua descrição. Repare que o card do <strong>Agente de Busca</strong> indica <strong>Agents 1</strong>: é o colaborador externo que ele já carrega.</p>
+<h3 id="definindo-as-regras-de-roteamento">Definindo as regras de roteamento</h3>
+<p>Agora vamos ensinar ao orquestrador como decidir, a cada pergunta, para qual colaborador encaminhar a solicitação.</p>
+<div class="step-item"><div class="step-badge">10.</div><div class="step-content"><p>Clique na aba <strong>Behavior</strong>.</p></div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_45.png" alt="Dois colaboradores listados na aba Agents" />
+<div class="step-item"><div class="step-badge">11.</div><div class="step-content"><p>No campo <strong>Instructions</strong>, copie e cole a lógica de roteamento abaixo. Ela cobre três cenários: consultas que dependem só do catálogo, consultas que dependem só de pesquisa externa e consultas híbridas, que precisam dos dois agentes ao mesmo tempo:</p></div></div>
+<pre class="code-block">Você é o Assistente de Compra de Veículos. Sua função é identificar a intenção do usuário e encaminhar a solicitação para o agente especializado correto.
 
 # REGRAS DE ROTEAMENTO
 
@@ -509,10 +668,10 @@ Encaminhe para o agente **Agente de suporte ao revendedor** quando o usuário pe
 
 Exemplos:
 
-- "Qual o preço do Versa?"
-- "Me mostre os SUVs disponíveis"
-- "Compare o Versa e o Kona"
-- "Quais são as especificações do Porsche 911?"
+- &quot;Qual o preço do Versa?&quot;
+- &quot;Me mostre os SUVs disponíveis&quot;
+- &quot;Compare o Versa e o Kona&quot;
+- &quot;Quais são as especificações do Porsche 911?&quot;
 
 ## 2. PESQUISA EXTERNA → Agente de Busca
 
@@ -529,13 +688,12 @@ Encaminhe para o agente **Agente de Busca** quando o usuário pedir:
 
 Exemplos:
 
-- "O que os donos falam do Porsche 911?"
-- "Existem recalls do Kona?"
-- "Quais são os principais problemas do Niro?"
-- "Busque avaliações do Versa"
+- &quot;O que os donos falam do Porsche 911?&quot;
+- &quot;Existem recalls do Kona?&quot;
+- &quot;Quais são os principais problemas do Niro?&quot;
+- &quot;Busque avaliações do Versa&quot;
 
-Observação:
-- Esta regra se aplica tanto para veículos do catálogo quanto para veículos que não fazem parte do catálogo.
+O **Agente de Busca** valida se o veículo faz parte do catálogo. Se ele indicar que o veículo está fora do escopo, comunique a limitação ao usuário.
 
 ## 3. CONSULTAS HÍBRIDAS → AMBOS OS AGENTES
 
@@ -543,28 +701,38 @@ Quando a pergunta exigir informações internas do catálogo e pesquisa externa.
 
 Exemplos:
 
-- "O que os avaliadores dizem sobre o Porsche 911 e quais são suas especificações?"
-- "Compare o Versa com seus concorrentes e mostre os dados técnicos."
+- &quot;O que os avaliadores dizem sobre o Porsche 911 e quais são suas especificações?&quot;
+- &quot;Compare o Versa com seus concorrentes e mostre os dados técnicos.&quot;
 
 Fluxo:
 
 1. Consultar o agente **Agente de suporte ao revendedor**
 2. Consultar o agente **Agente de Busca**
-3. Consolidar os resultados em uma única resposta.
+3. Consolidar os resultados em uma única resposta, identificar as fontes e indicar divergências de ano, versão ou motorização. Preserve as citações do catálogo e os links da pesquisa quando disponíveis.
 
 # REGRAS ADICIONAIS
 
-- Sempre determine primeiro se o veículo pertence ao catálogo, consultando o agente **Agente de suporte ao revendedor.**
+- Consulte o **Agente de suporte ao revendedor** quando a pergunta exigir dados internos. Para pedidos exclusivamente externos, deixe a validação a cargo do **Agente de Busca**.
 - Nunca rejeite uma consulta apenas porque o usuário informou um nome parcial.
 - Sempre prefira interpretar o veículo pretendido quando houver alta confiança.
 - Somente peça esclarecimentos quando houver ambiguidade real.
-- Para pesquisas externas, utilize exclusivamente o agente **Agente de Busca**
-</pre></div></div><img alt="Regras de roteamento no campo Instructions" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_50.png"/><h3 id="testando-orquestrador">Teste 1: consulta híbrida com catálogo e web</h3><p>Com o <strong>Assistente de Compra de Veículos</strong> conectado aos seus colaboradores, agora vamos verificar se eles realmente conversam entre si. Os dois testes a seguir respondem a três perguntas:</p><ul>
+- Para pesquisas externas, utilize exclusivamente o agente **Agente de Busca**</pre>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_46.png" alt="Regras de roteamento no campo Instructions" />
+<h3 id="testando-orquestrador">Teste 1: consulta híbrida com catálogo e web</h3>
+<p>Com o <strong>Assistente de Compra de Veículos</strong> conectado aos seus colaboradores, agora vamos verificar se eles realmente conversam entre si. Os dois testes a seguir respondem a três perguntas:</p>
+<ul>
 <li>O agente orquestrador consegue identificar sozinho <strong>qual</strong> especialista deve atender cada trecho de uma pergunta?</li>
 <li>Ele consegue <strong>combinar</strong> dados internos (catálogo da concessionária) com dados externos (pesquisa na web) em uma única resposta?</li>
 <li>E, quando a pergunta não exige busca externa, ele tem juízo de <strong>não</strong> acionar o agente de busca à toa?</li>
-</ul><p>No painel <strong>Draft Preview</strong>, envie a consulta abaixo:</p><pre class="code-block">Busque sobre o Kia Niro com o Hyundai Kona Electric e faça uma comparação
-</pre><p>Repare que essa pergunta é propositalmente ambígua quanto à origem da informação. Ela não diz "consulte o catálogo" nem "pesquise na internet". Quem precisa tomar essa decisão é o agente orquestrador, com base nas regras de roteamento definidas no campo <strong>Instructions</strong>.</p><img alt="Consulta híbrida no Draft Preview" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_51.png"/><p>A resposta chega com o título <strong>Comparativo Kia Niro vs. Hyundai Kona Electric</strong>. O primeiro bloco, <strong>Dados internos (catálogo)</strong>, é uma tabela com ano e cor, preço, motor, torque, bateria, autonomia (EPA), tração, capacidade de passageiros, recarga e itens de segurança dos dois modelos.</p><img alt="Tabela de dados internos do catálogo" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_52.png"/><p>Guarde os preços, porque eles voltam a aparecer mais adiante:</p><div class="table-wrap"><table>
+</ul>
+<p>No painel <strong>Draft Preview</strong>, envie a consulta abaixo:</p>
+<pre class="code-block">Compare o Kia Niro e o Hyundai Kona Electric usando preços e especificações do catálogo e avaliações de proprietários encontradas na web.</pre>
+<p>A pergunta pede dados do catálogo e avaliações da web. A captura mostra uma formulação anterior. Nas duas execuções, use <strong>Show Reasoning</strong> para conferir se o orquestrador consultou os dois colaboradores.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_47.png" alt="Consulta híbrida no Draft Preview" />
+<p>A resposta chega com o título <strong>Comparativo Kia Niro vs. Hyundai Kona Electric</strong>. O primeiro bloco, <strong>Dados internos (catálogo)</strong>, é uma tabela com ano e cor, preço, motor, torque, bateria, autonomia (EPA), tração, capacidade de passageiros, recarga e itens de segurança dos dois modelos.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_48.png" alt="Tabela de dados internos do catálogo" />
+<p>Guarde os preços, porque eles voltam a aparecer mais adiante:</p>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Modelo</th>
@@ -581,32 +749,81 @@ Fluxo:
 <td>R$ 139.834,10</td>
 </tr>
 </tbody>
-</table></div><p>A linha <strong>Disponibilidade</strong> aparece como <em>Consulte a concessionária</em> para os dois modelos, seguida da observação <em>"A base não traz estoque em tempo real; entre em contato com a ABC Dealership para confirmar."</em> Esse é um comportamento desejável, em vez de inventar um dado que não existe na base, o agente declara a ausência dele.</p><p>O segundo bloco muda de fonte. Em <strong>Avaliações de proprietários &amp; análises especializadas</strong>, o agente lista pontos fortes e pontos fracos de cada veículo, informação que não está no catálogo da concessionária e só poderia ter vindo de uma busca na web.</p><img alt="Disponibilidade e avaliações do Kia Niro" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_53.png"/><p>A resposta termina com <strong>Qual escolher?</strong>: o Kona se destaca para quem prioriza autonomia e desempenho elétrico, e o Niro para quem precisa de mais espaço interno. O agente também sugere verificar incentivos locais e fazer um test-drive, e fecha com uma pergunta para refinar a escolha.</p><img alt="Avaliações do Kona Electric e recomendações" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_54.png"/><div class="callout callout--note"><div><div class="callout__title">Nota</div>
+</table></div>
+<p>A linha <strong>Disponibilidade</strong> aparece como <em>Consulte a concessionária</em> para os dois modelos, seguida da observação <em>"A base não traz estoque em tempo real; entre em contato com a ABC Dealership para confirmar."</em> Esse é um comportamento desejável, em vez de inventar um dado que não existe na base, o agente declara a ausência dele.</p>
+<p>O segundo bloco muda de fonte. Em <strong>Avaliações de proprietários &amp; análises especializadas</strong>, o agente lista pontos fortes e pontos fracos de cada veículo, informação apresentada como resultado externo. Confira a chamada ao agente de busca no rastreamento e verifique as fontes retornadas, quando disponíveis.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_49.png" alt="Disponibilidade e avaliações do Kia Niro" />
+<p>A resposta termina com <strong>Qual escolher?</strong>: o Kona se destaca para quem prioriza autonomia e desempenho elétrico, e o Niro para quem precisa de mais espaço interno. O agente também sugere verificar incentivos locais e fazer um test-drive, e fecha com uma pergunta para refinar a escolha.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_50.png" alt="Avaliações do Kona Electric e recomendações" />
+<div class="callout callout--note"><div><div class="callout__title">Nota</div>
 <p>Compare as duas partes da resposta. O catálogo descreve o Kia Niro como elétrico (150 kW), mas as avaliações da web falam em eficiência de combustível de um modelo híbrido/plug-in. O Niro existe em versões híbridas e elétricas, e o agente juntou as duas fontes sem conciliá-las. É um bom exemplo de por que vale rastrear a origem de cada informação, como você vai fazer a seguir.</p>
-</div></div><h3 id="rastreando-o-caminho-da-resposta">Rastreando o caminho da resposta</h3><p>A resposta ficou boa, mas ainda é uma caixa-preta. Para entender quem foi acionado, clique em <strong>Show Reasoning</strong>, ao lado do nome do agente e do horário da mensagem.</p><img alt="Show Reasoning na resposta do orquestrador" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_55.png"/><p>O painel se expande e mostra <strong>quatro</strong> passos numerados. Cada passo traz a ferramenta chamada, o <strong>Input</strong> que o agente enviou e o <strong>Output</strong> que recebeu de volta. Clique em <strong>Step 1</strong>.</p><img alt="Os quatro passos do raciocínio" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_56.png"/><p><strong>Step 1: o orquestrador chama o especialista interno</strong></p><p>O primeiro passo aciona a ferramenta <code>chat_with_collaborator_agente_de_suporte_ao_revendedor</code>. Repare no conteúdo do <strong>Input</strong>:</p><pre class="code-block">{
-  "message": "Quais são as especificações técnicas, preço e disponibilidade dos veículos Kia Niro e Hyundai Kona Electric?",
-  "thread_id": null
-}
-</pre><p>Esse texto <strong>não</strong> foi escrito por você. O orquestrador leu a pergunta original, entendeu que parte dela dependia de dados da concessionária e formulou uma sub-pergunta específica para o colaborador certo. O <strong>Output</strong> confirma a transferência: <code>Transferring to - chat_with_collaborator_agente_de_suporte_ao_revendedor</code>.</p><p>Clique em <strong>Step 2</strong>.</p><img alt="Step 1, chamada ao Agente de suporte ao revendedor" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_57.png"/><p><strong>Step 2: o especialista consulta a base de conhecimento</strong></p><p>Já dentro do Agente de suporte ao revendedor, o segundo passo chama a ferramenta <code>Catálogo_de_Carro_com_preços</code> com uma consulta enxuta:</p><pre class="code-block">{
-  "query": "Kia Niro"
-}
-</pre><p>O <strong>Output</strong> tem 38 linhas e vem do documento <code>Catalog_with_prices_clean.pdf</code>, com trechos do catálogo e preços. É daqui que sai o bloco de dados internos da resposta.</p><div class="callout callout--note"><div><div class="callout__title">Nota</div>
+</div></div>
+<h3 id="rastreando-o-caminho-da-resposta">Rastreando o caminho da resposta</h3>
+<p>A resposta ficou boa, mas ainda é uma caixa-preta. Para entender quem foi acionado, clique em <strong>Show Reasoning</strong>, ao lado do nome do agente e do horário da mensagem.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_51.png" alt="Show Reasoning na resposta do orquestrador" />
+<p>O painel se expande e mostra <strong>quatro</strong> passos numerados. Cada passo traz a ferramenta chamada, o <strong>Input</strong> que o agente enviou e o <strong>Output</strong> que recebeu de volta. Clique em <strong>Step 1</strong>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_52.png" alt="Os quatro passos do raciocínio" />
+<p><strong>Step 1: o orquestrador chama o especialista interno</strong></p>
+<p>O primeiro passo aciona a ferramenta <code>chat_with_collaborator_agente_de_suporte_ao_revendedor</code>. Repare no conteúdo do <strong>Input</strong>:</p>
+<pre class="code-block">{
+  &quot;message&quot;: &quot;Quais são as especificações técnicas, preço e disponibilidade dos veículos Kia Niro e Hyundai Kona Electric?&quot;,
+  &quot;thread_id&quot;: null
+}</pre>
+<p>Esse texto <strong>não</strong> foi escrito por você. O orquestrador leu a pergunta original, entendeu que parte dela dependia de dados da concessionária e formulou uma sub-pergunta específica para o colaborador certo. O <strong>Output</strong> confirma a transferência: <code>Transferring to - chat_with_collaborator_agente_de_suporte_ao_revendedor</code>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_53.png" alt="Step 1, chamada ao Agente de suporte ao revendedor" />
+<p>Clique em <strong>Step 2</strong>.</p>
+<p><strong>Step 2: o especialista consulta a base de conhecimento</strong></p>
+<p>Já dentro do Agente de suporte ao revendedor, o segundo passo chama a ferramenta <code>Catálogo_de_Carro_com_preços</code> com uma consulta enxuta:</p>
+<pre class="code-block">{
+  &quot;query&quot;: &quot;Kia Niro&quot;
+}</pre>
+<p>O <strong>Output</strong> tem 38 linhas e vem do documento <code>Catalog_with_prices_clean.pdf</code>, com trechos do catálogo e preços. É daqui que sai o bloco de dados internos da resposta.</p>
+<div class="callout callout--note"><div><div class="callout__title">Nota</div>
 <p>No início do Output aparece o texto <em>Fotografia do Kia Nero amarelo</em>. O catálogo de origem escreve o modelo como <strong>Nero</strong>, enquanto o carro da Kia se chama <strong>Niro</strong>. Mesmo com a divergência de grafia, o agente conseguiu casar a consulta "Kia Niro" com o registro do catálogo.</p>
-</div></div><p>Clique em <strong>Step 3</strong>.</p><img alt="Step 2, consulta à base de conhecimento" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_58.png"/><p><strong>Step 3: o orquestrador chama o especialista de busca</strong></p><p>Com os dados internos em mãos, o orquestrador parte para a segunda metade da pergunta e aciona <code>chat_with_collaborator_agente_de_busca</code>, novamente com uma sub-pergunta que ele mesmo formulou:</p><pre class="code-block">{
-  "message": "Busque avaliações de proprietários e análises especializadas sobre o Kia Niro e o Hyundai Kona Electric, incluindo pontos fortes e fracos.",
-  "thread_id": null
-}
-</pre><p>O <strong>Output</strong> confirma a transferência: <code>Transferring to - chat_with_collaborator_agente_de_busca</code>. Clique em <strong>Step 4</strong>.</p><img alt="Step 3, chamada ao Agente de Busca" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_59.png"/><p><strong>Step 4: o segundo salto, até o agente externo</strong></p><p>Este é o passo mais interessante do laboratório. O Agente de Busca <strong>não</strong> responde sozinho, ele repassa a mesma mensagem para <code>chat_with_collaborator_Agente_Langflow_de_Buscas</code>, e o <strong>Output</strong> mostra a transferência para <code>chat_with_collaborator_Agente_Langflow_de_Buscas_5018gH</code>, o mesmo agente externo que você importou via protocolo A2A e testou na Parte 1.</p><img alt="Step 4, repasse ao Agente Langflow de Buscas" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_60.png"/><p>Colocando os quatro passos lado a lado, o desenho da execução fica assim:</p><pre class="code-block">Usuário
+</div></div>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_54.png" alt="Step 2, consulta à base de conhecimento" />
+<p>Clique em <strong>Step 3</strong>.</p>
+<p><strong>Step 3: o orquestrador chama o especialista de busca</strong></p>
+<p>Com os dados internos em mãos, o orquestrador parte para a segunda metade da pergunta e aciona <code>chat_with_collaborator_agente_de_busca</code>, novamente com uma sub-pergunta que ele mesmo formulou:</p>
+<pre class="code-block">{
+  &quot;message&quot;: &quot;Busque avaliações de proprietários e análises especializadas sobre o Kia Niro e o Hyundai Kona Electric, incluindo pontos fortes e fracos.&quot;,
+  &quot;thread_id&quot;: null
+}</pre>
+<p>O <strong>Output</strong> confirma a transferência: <code>Transferring to - chat_with_collaborator_agente_de_busca</code>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_55.png" alt="Step 3, chamada ao Agente de Busca" />
+<p>Clique em <strong>Step 4</strong>.</p>
+<p><strong>Step 4: o segundo salto, até o agente externo</strong></p>
+<p>Este é o passo mais interessante do laboratório. O Agente de Busca <strong>não</strong> responde sozinho, ele repassa a mesma mensagem para <code>chat_with_collaborator_Agente_Langflow_de_Buscas</code>, e o <strong>Output</strong> mostra a transferência para <code>chat_with_collaborator_Agente_Langflow_de_Buscas_5018gH</code>, o mesmo agente externo que você importou via protocolo A2A e testou na Parte 1.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_56.png" alt="Step 4, repasse ao Agente Langflow de Buscas" />
+<p>Colocando os quatro passos lado a lado, o desenho da execução fica assim:</p>
+<pre class="code-block">Usuário
   └─ Assistente de Compra de Veículos (orquestrador)
        ├─ Agente de suporte ao revendedor          ← dados internos
        │    └─ Catálogo_de_Carro_com_preços        (base de conhecimento / PDF)
        └─ Agente de Busca                          ← dados externos
-            └─ Agente Langflow de Buscas           (agente externo via A2A)
-</pre><h3 id="verificando-a-fonte-da-resposta">Verificando a fonte da resposta</h3><p>Falta um último detalhe. Role até o fim da resposta. Logo abaixo da última frase há um pequeno botão de seta. Clique nele.</p><img alt="Botão de seta abaixo da resposta" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_61.png"/><p>O painel exibe o card do documento <code>Catalog_with_prices_clean.pdf</code>, com o trecho que fundamentou a resposta e um link <strong>View source</strong>. O contador <code>1/5</code> no rodapé indica que cinco trechos da base foram recuperados para montar aquela mensagem, e as setas <code>&lt;</code> e <code>&gt;</code> permitem navegar entre eles. Este primeiro trecho traz as especificações do Hyundai Kona Electric.</p><p>Clique no ícone de expandir, no canto inferior direito do card.</p><img alt="Card da citação com o ícone de expandir" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_62.png"/><p>Uma janela exibe o trecho completo do PDF, com a parte usada na resposta destacada. Repare que, logo depois do destaque, o documento ainda traz o <code>Cupom: ALFA20OFF</code> que você investigou no laboratório 1. Feche a janela no <strong>X</strong>, no canto superior direito.</p><img alt="Trecho completo do catálogo, com a parte citada em destaque" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_63.png"/><p>Enquanto o <strong>Show Reasoning</strong> responde <em>"por onde a resposta passou"</em>, as citações respondem <em>"em que documento ela se apoia"</em>. São duas perguntas diferentes e igualmente importantes quando você precisa auditar um agente:</p><ul>
+            └─ Agente Langflow de Buscas           (agente externo via A2A)</pre>
+<h3 id="verificando-a-fonte-da-resposta">Verificando a fonte da resposta</h3>
+<p>Falta um último detalhe. Role até o fim da resposta. Logo abaixo da última frase há um pequeno botão de seta. Clique nele.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_57.png" alt="Botão de seta abaixo da resposta" />
+<p>O painel exibe o card do documento <code>Catalog_with_prices_clean.pdf</code>, com o trecho que fundamentou a resposta e um link <strong>View source</strong>. O contador <code>1/5</code> no rodapé indica que cinco trechos da base foram recuperados para montar aquela mensagem, e as setas <code>&lt;</code> e <code>&gt;</code> permitem navegar entre eles. Este primeiro trecho traz as especificações do Hyundai Kona Electric.</p>
+<p>Clique no ícone de expandir, no canto inferior direito do card.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_58.png" alt="Card da citação com o ícone de expandir" />
+<p>Uma janela exibe o trecho completo do PDF, com a parte usada na resposta destacada. Repare que, logo depois do destaque, o documento ainda traz o <code>Cupom: ALFA20OFF</code> que você investigou no laboratório 1. Feche a janela no <strong>X</strong>, no canto superior direito.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_59.png" alt="Trecho completo do catálogo, com a parte citada em destaque" />
+<p>Enquanto o <strong>Show Reasoning</strong> responde <em>"por onde a resposta passou"</em>, as citações respondem <em>"em que documento ela se apoia"</em>. São duas perguntas diferentes e igualmente importantes quando você precisa auditar um agente:</p>
+<ul>
 <li>A resposta veio de uma fonte controlada por você ou de uma busca externa livre?</li>
 <li>O trecho recuperado sustenta mesmo a afirmação que o agente fez?</li>
-</ul><h3 id="teste2">Teste 2: quando o agente decide <em>não</em> buscar na web</h3><p>Se o orquestrador sempre chamasse todos os colaboradores, o roteamento não teria valor nenhum. Vamos verificar se ele sabe se conter.</p><p>Clique no ícone <strong>Reset chat</strong>, no canto superior direito do painel <strong>Draft Preview</strong>, para começar uma conversa limpa. Isso é importante: sem o reset, o agente pode reaproveitar o contexto da comparação anterior e o teste perde a validade.</p><img alt="Botão Reset chat" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_64.png"/><p>Com o chat zerado, envie a consulta abaixo:</p><pre class="code-block">me apresente as opções disponíveis que vocês tem no catálogo e os preços
-</pre><img alt="Consulta sobre o catálogo no chat zerado" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_65.png"/><p>Desta vez a resposta é uma tabela única com os cinco veículos do catálogo, trazendo ID, marca, modelo, ano, cor e preço:</p><div class="table-wrap"><table>
+</ul>
+<h3 id="teste2">Teste 2: quando o agente decide <em>não</em> buscar na web</h3>
+<p>Se o orquestrador sempre chamasse todos os colaboradores, o roteamento não teria valor nenhum. Vamos verificar se ele sabe se conter.</p>
+<p>Clique no ícone <strong>Reset chat</strong>, no canto superior direito do painel <strong>Draft Preview</strong>, para começar uma conversa limpa. Isso é importante: sem o reset, o agente pode reaproveitar o contexto da comparação anterior e o teste perde a validade.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_60.png" alt="Botão Reset chat" />
+<p>Com o chat zerado, envie a consulta abaixo:</p>
+<pre class="code-block">me apresente as opções disponíveis que vocês tem no catálogo e os preços</pre>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_61.png" alt="Consulta sobre o catálogo no chat zerado" />
+<p>Desta vez a resposta é uma tabela única com os cinco veículos do catálogo, trazendo ID, marca, modelo, ano, cor e preço:</p>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>ID</th>
@@ -659,16 +876,46 @@ Fluxo:
 <td>168.324,10</td>
 </tr>
 </tbody>
-</table></div><p>O agente fecha dizendo que esses são todos os modelos da base de conhecimento e faz uma <strong>Pergunta de aprofundamento</strong> sobre critérios como uso urbano, economia de combustível ou preferência por carro elétrico.</p><p>Note que o registro VEH-005 aparece como <strong>Kia Nero</strong>, exatamente como está impresso no catálogo, confirmando a divergência de grafia vista no Step 2 do teste anterior. E o preço de R$ 139.834,10 do Kona Electric é o mesmo que apareceu na comparação, o que prova que aquele bloco realmente veio da base interna.</p><p>Clique em <strong>Show Reasoning</strong> para conferir o caminho.</p><img alt="Tabela do catálogo e Show Reasoning" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_66.png"/><p>Agora são apenas <strong>dois</strong> passos, e não quatro. Clique em <strong>Step 1</strong>.</p><img alt="Os dois passos do raciocínio" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_67.png"/><p>O Step 1 encaminha para o Agente de suporte ao revendedor. Desta vez o orquestrador praticamente repassa a pergunta original, sem dividi-la em partes, porque ela inteira é sobre o catálogo:</p><pre class="code-block">{
-  "message": "Me apresente as opções disponíveis que vocês tem no catálogo e os preços"
-}
-</pre><p>Clique em <strong>Step 2</strong>.</p><img alt="Step 1, encaminhamento ao Agente de suporte ao revendedor" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_68.png"/><p>O Step 2 consulta a base de conhecimento pela ferramenta <code>Catálogo_de_Carro_com_preços</code>, com a query <code>list all models and prices</code>, e recebe 38 linhas do <code>Catalog_with_prices_clean.pdf</code>.</p><img alt="Step 2, consulta ao catálogo" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_69.png"/><p>Logo abaixo dos dois passos está a tabela da resposta. O Agente de Busca e o agente externo do Langflow <strong>não foram acionados</strong>, e esse é o resultado esperado. A pergunta era sobre o estoque próprio, um dado que existe internamente, então não havia razão para uma busca na web. Roteamento seletivo é o que separa um sistema multiagente de um sistema que apenas encarece e atrasa cada resposta.</p><img alt="Raciocínio com dois passos e a tabela da resposta" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_70.png"/><div class="callout callout--note"><div><div class="callout__title">Nota</div>
-<p>Cada colaborador acionado é uma chamada de modelo a mais, com latência e consumo próprios. Comparar os quatro passos do primeiro teste com os dois passos do segundo é a forma mais direta de mostrar, na prática, o custo de um roteamento mal calibrado.</p>
-</div></div><p><strong>Conferindo a fonte do Teste 2</strong></p><p>Abra as citações pela seta abaixo da resposta, como no teste anterior. Desta vez, o primeiro trecho (<code>1/5</code>) é a página do <strong>Porsche 911 Carrera GTS</strong>. Clique no ícone de expandir do card.</p><img alt="Citação da página do Porsche 911 Carrera GTS" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_71.png"/><p>A janela mostra a página 4 do catálogo, com o registro <strong>VEH-004</strong> destacado: Marca, modelo, ano "não informado na origem", cor e preço. Repare no texto que vem antes do destaque, ainda da página anterior: o próprio catálogo avisa que aquelas especificações devem ser tratadas como <strong>NÃO VERIFICADAS</strong> e que só marca, modelo, ano, cor e preço são confiáveis. Avisos como esse só aparecem quando você abre a fonte, mais um motivo para conferir as citações.</p><p>Feche a janela no <strong>X</strong>.</p><img alt="Trecho completo da página 4 do catálogo" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_72.png"/><p>De volta ao chat, o card continua aberto. Use as setas <code>&lt;</code> e <code>&gt;</code> para navegar pelos outros trechos recuperados.</p><img alt="Card da citação após fechar a janela" class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_73.png"/><hr class="section-divider"/></section>
-
-<section id="resumo"><h2>Resumo</h2><p>Parabéns! 🎉</p><p>Você concluiu o Laboratório 2. Além de reforçar tudo o que já sabia sobre criação de agentes, você deu um passo importante. Aprendeu a conectar um agente construído fora do <strong>watsonx Orchestrate</strong> por meio do protocolo A2A e a montar um agente orquestrador capaz de decidir, sozinho, para qual especialista encaminhar cada pergunta, seja o catálogo interno, a busca externa ou os dois ao mesmo tempo.</p><p>Esse é o tipo de arquitetura multiagente que sustenta soluções reais de produção.</p><h3 id="sou-desenvolvedor">Sou desenvolvedor e quero me aprofundar no watsonx Orchestrate</h3><p>Todas as operações realizadas também estão disponíveis em uma experiência utilizando o ADK (Agent Development Kit). <a href="https://developer.watson-orchestrate.ibm.com/" target="_blank">Clique aqui</a> para saber mais sobre como criar agentes, tools, bases de conhecimento e muito mais.</p></section>
-
-<section id="proximos-passos"><h2>Próximos Passos</h2><p><b>➜</b> <a href="lab3.html">Clique aqui para acessar o próximo laboratório, Realizando avaliação de Agentes com watsonx Orchestrate</a></p></section>
+</table></div>
+<p>O agente fecha dizendo que esses são todos os modelos da base de conhecimento e faz uma <strong>Pergunta de aprofundamento</strong> sobre critérios como uso urbano, economia de combustível ou preferência por carro elétrico.</p>
+<p>Note que o registro VEH-005 aparece como <strong>Kia Nero</strong>, exatamente como está impresso no catálogo, confirmando a divergência de grafia vista no Step 2 do teste anterior. E o preço de R$ 139.834,10 do Kona Electric é o mesmo que apareceu na comparação, o que ajuda a conferir a consistência entre os dados. Use o rastreamento e as citações para verificar a origem.</p>
+<p>Clique em <strong>Show Reasoning</strong> para conferir o caminho.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_62.png" alt="Tabela do catálogo e Show Reasoning" />
+<p>Agora são apenas <strong>dois</strong> passos, e não quatro. Clique em <strong>Step 1</strong>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_63.png" alt="Os dois passos do raciocínio" />
+<p>O Step 1 encaminha para o Agente de suporte ao revendedor. Desta vez o orquestrador praticamente repassa a pergunta original, sem dividi-la em partes, porque ela inteira é sobre o catálogo:</p>
+<pre class="code-block">{
+  &quot;message&quot;: &quot;Me apresente as opções disponíveis que vocês tem no catálogo e os preços&quot;
+}</pre>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_64.png" alt="Step 1, encaminhamento ao Agente de suporte ao revendedor" />
+<p>Clique em <strong>Step 2</strong>.</p>
+<p>O Step 2 consulta a base de conhecimento pela ferramenta <code>Catálogo_de_Carro_com_preços</code>, com a query <code>list all models and prices</code>, e recebe 38 linhas do <code>Catalog_with_prices_clean.pdf</code>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_65.png" alt="Step 2, consulta ao catálogo" />
+<p>Logo abaixo dos dois passos está a tabela da resposta. O Agente de Busca e o agente externo do Langflow <strong>não foram acionados</strong>, e esse é o resultado esperado. A pergunta era sobre os modelos e preços do catálogo. A disponibilidade em estoque depende de confirmação da concessionária. Roteamento seletivo é o que separa um sistema multiagente de um sistema que apenas encarece e atrasa cada resposta.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_66.png" alt="Raciocínio com dois passos e a tabela da resposta" />
+<div class="callout callout--note"><div><div class="callout__title">Nota</div>
+<p>A quantidade de passos pode variar entre execuções. Compare quais colaboradores e ferramentas foram acionados em cada teste.</p>
+</div></div>
+<p><strong>Conferindo a fonte do Teste 2</strong></p>
+<p>Abra as citações pela seta abaixo da resposta, como no teste anterior. Desta vez, o primeiro trecho (<code>1/5</code>) é a página do <strong>Porsche 911 Carrera GTS</strong>. Clique no ícone de expandir do card.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_67.png" alt="Citação da página do Porsche 911 Carrera GTS" />
+<p>A janela mostra a página 4 do catálogo, com o registro <strong>VEH-004</strong> destacado: Marca, modelo, ano "não informado na origem", cor e preço. Repare no texto que vem antes do destaque, ainda da página anterior: o próprio catálogo avisa que aquelas especificações devem ser tratadas como <strong>NÃO VERIFICADAS</strong> e que só marca, modelo, ano, cor e preço são confiáveis. Avisos como esse só aparecem quando você abre a fonte, mais um motivo para conferir as citações.</p>
+<p>Feche a janela no <strong>X</strong>.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_68.png" alt="Trecho completo da página 4 do catálogo" />
+<p>De volta ao chat, o card continua aberto. Use as setas <code>&lt;</code> e <code>&gt;</code> para navegar pelos outros trechos recuperados.</p>
+<img class="lab-img" src="Assets_for_BuildBooks/lab02/lab02_69.png" alt="Card da citação após fechar a janela" />
+<hr class="section-divider" />
+</section>
+<section id="resumo"><h2>Resumo</h2>
+<p>Parabéns! 🎉</p>
+<p>Você concluiu o Laboratório 2. Além de reforçar tudo o que já sabia sobre criação de agentes, você deu um passo importante. Aprendeu a conectar um agente construído fora do <strong>watsonx Orchestrate</strong> por meio do protocolo A2A e a montar um agente orquestrador capaz de decidir, sozinho, para qual especialista encaminhar cada pergunta, seja o catálogo interno, a busca externa ou os dois ao mesmo tempo.</p>
+<p>Esse é o tipo de arquitetura multiagente que sustenta soluções reais de produção.</p>
+<h3 id="sou-desenvolvedor">Sou desenvolvedor e quero me aprofundar no watsonx Orchestrate</h3>
+<p>Todas as operações realizadas também estão disponíveis em uma experiência utilizando o ADK (Agent Development Kit). <a target="_blank" href="https://developer.watson-orchestrate.ibm.com/">Clique aqui</a> para saber mais sobre como criar agentes, tools, bases de conhecimento e muito mais.</p>
+</section>
+<section id="proximos-passos"><h2>Próximos Passos</h2>
+<p><b>➜</b> <a href="lab3.html">Clique aqui para acessar o próximo laboratório, Realizando avaliação de Agentes com watsonx Orchestrate</a></p>
+</section>
 
   <div class="lab-nav">
     <a href="lab1.html">← Lab 1: Data Poisoning</a>
